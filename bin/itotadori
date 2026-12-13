@@ -1,0 +1,846 @@
+#!/usr/bin/env bash
+set +x
+set -euo pipefail
+
+usage() {
+  printf '%s\n' "$ITO_HELP"
+}
+
+die() {
+  printf 'itotadori: %s\n' "$1" >&2
+  exit 2
+}
+
+project_root() {
+  local script=${BASH_SOURCE[0]} target
+  while [[ -L $script ]]; do
+    target=$(readlink "$script")
+    if [[ $target == /* ]]; then script=$target; else script="$(dirname "$script")/$target"; fi
+  done
+  CDPATH='' cd -P -- "$(dirname "$script")/.." && pwd -P
+}
+
+package_selection() {
+  local cli=$1 constraint=$2 use_list=$3 list=''
+  if [[ $use_list == true ]]; then
+    read_setting list ITOTADORI_PACKAGES ''
+    [[ $list == *[![:space:]]* ]] || die "$ITO_PACKAGE_LIST_EMPTY"
+  fi
+  jq -cne -L "$root/lib" --arg cli "$cli" --arg list "$list" \
+    --arg constraint "$constraint" -f "$root/lib/package-selection.jq" 2>/dev/null ||
+    die "$ITO_INVALID_PACKAGE_SELECTION"
+}
+
+stage_columns() {
+  local tree_search=$1 mappings=$2 branches optional='' has_optional=''
+  read_setting branches ITOTADORI_BRANCHES 'main,ci,test,ref'
+  if read_setting optional ITOTADORI_OPTIONAL_BRANCHES; then has_optional=x; fi
+  jq -n --argjson tree_search "$tree_search" --arg branches "$branches" \
+    --arg optional "$optional" --arg has_optional "$has_optional" \
+    --arg mappings "$mappings" -f "$root/lib/stages.jq" ||
+    die "$ITO_INVALID_BRANCH_OR_STAGE_CONFIGURATION"
+}
+
+default_production_jobs() {
+  local catalog=$1 job
+  if [[ -f $catalog ]] && jq -e '.jobs' "$catalog" >/dev/null; then
+    jq -c '.jobs' "$catalog"
+  elif read_setting job ITOTADORI_PROD_JOB; then
+    [[ $job == *[![:space:]]* && $job != *[[:cntrl:]]* ]] || die "$ITO_ITOTADORI_PROD_JOB_MUST_CONTAIN_A_JOB_NAME"
+    jq -cn --arg job "$job" '[$job]'
+  else
+    printf '%s\n' '["build-deploy-prod"]'
+  fi
+}
+
+problem() {
+  printf 'itotadori: %s\n' "$1" >&2
+  incomplete=1
+  project_failed=true
+}
+
+lock_rows() {
+  jq -cs -L "$root/lib" --arg source "$2" --argjson packages "$packages" '
+    include "lock";
+    if length != 1 then error("expected one document") else .[0] end
+    | lock_packages($packages) | {source: $source} + .
+  ' < "$1" > "$work/lock-rows" 2>/dev/null
+}
+
+scan_lock() {
+  local path=$1 source=$2
+  if ! lock_rows "$path" "$source"; then
+    problem "$(printf "$ITO_S_INVALID_JSON_OR_COMPOSER_LOCKFILE_STRUCTURE" "$source")"
+    return 1
+  fi
+  lockfiles_read=$((lockfiles_read + 1))
+}
+
+api_get() {
+  if ! api_request rest "$1"; then
+    problem "$(printf "$ITO_S_NETWORK_OR_TRANSFER_ERROR_CURL_S" "$2" "$curl_status")"
+    return 1
+  fi
+}
+
+transfer_statistics() {
+  local ended
+  ended=$(request_clock)
+  # Merge small, non-sensitive event records from every process. Each worker
+  # has one writer. Open intervals are closed at cleanup after workers stop.
+  LC_ALL=C sort -k1,1n -k2,2 "$request_metrics"/lane.* > "$request_metrics/timeline"
+  if [[ ${profile:-false} == true ]]; then
+    LC_ALL=C awk '$2 == "F" && $5 < 128 && $8 != "-" {print $8}' "$request_metrics/timeline" |
+      LC_ALL=C sort -n > "$request_metrics/durations"
+  fi
+  LC_ALL=C awk -v start="$started" -v end="$ended" -v projects="$project_count" \
+    -v metrics="$request_metrics" -v profile="${profile:-false}" \
+    -v action="$action" -v tree_requests="$tree_requests" -v cache="${cache_enabled:-false}" \
+    -v cache_hits="$cache_hits" -v cache_downloads="$cache_downloads" -v cache_bytes="$cache_bytes" \
+    -v grep_downloads="${grep_downloads:-0}" -v grep_reserved="${grep_reserved:-0}" \
+    -v grep_reused="${grep_reused:-0}" -v grep_binary="${grep_binary:-0}" -v grep_limited="${grep_limited:-0}" \
+    -f "$root/lib/transfer-statistics.awk" "$request_metrics/timeline" >&2
+  if [[ -f $request_metrics/operations ]]; then LC_ALL=C sort "$request_metrics/operations" >&2; fi
+  read -r rest_requests graphql_requests http_errors network_errors graphql_errors < "$request_metrics/counts"
+}
+
+finish() {
+  if [[ -z $file && $action != projects ]]; then
+    printf "$ITO_TRANSFER_AND_TIMING" >&2
+    transfer_statistics
+  fi
+  rm -rf -- "$work"
+  local requests=$((graphql_requests + rest_requests))
+  local suffix
+  suffix="$(printf "$ITO_LOCKFILES_S" "$lockfiles_read")"
+  if [[ $tree_search == true || $action == projects ]]; then suffix=''; fi
+  if [[ -t 2 ]]; then
+    {
+      printf "$ITO_API_STATISTICS"
+      printf "$ITO_14S_TOTAL_D_GRAPHQL_D_REST_D" "$ITO_REQUESTS" "$requests" "$graphql_requests" "$rest_requests"
+      printf "$ITO_14S_HTTP_D_NETWORK_D_GRAPHQL_D" "$ITO_ERRORS" "$http_errors" "$network_errors" "$graphql_errors"
+      printf '  %-14s %d%s\n' 'REST-Fallbacks' "$fallbacks" "$suffix"
+    } >&2
+  else
+    # Keep the final API line intact for redirected logs and their consumers.
+    printf "$ITO_API_SUMMARY" \
+      "$requests" "$graphql_requests" "$rest_requests" \
+      "$http_errors" "$network_errors" "$graphql_errors" "$fallbacks" "$suffix" >&2
+  fi
+}
+
+http_problem() {
+  case $http_status in
+    401|403) problem "$(printf "$ITO_S_ACCESS_DENIED_HTTP_S" "$1" "$http_status")" ;;
+    404) problem "$(printf "$ITO_S_NOT_FOUND_OR_ACCESS_DENIED_HTTP_404" "$1")" ;;
+    *) problem "$(printf "$ITO_S_GITLAB_ERROR_HTTP_S" "$1" "$http_status")" ;;
+  esac
+}
+
+next_page() {
+  local page=$1 count=$2 hint
+  hint=$(awk '
+    tolower($1) == "x-next-page:" { sub(/\r$/, ""); seen=1; page=$2 }
+    tolower($1) == "link:" && /rel="next"/ { more=1 }
+    END { if (seen) print (page == "" ? "end" : page); else if (more) print "more" }
+  ' "$work/headers")
+  case $hint in
+    end) return 0 ;;
+    '') if (( count < 100 )); then return 0; fi ;;
+    more) ;;
+    *) [[ $hint == "$((page + 1))" ]] || return 1 ;;
+  esac
+  printf '%d\n' "$((page + 1))"
+}
+
+check_missing_lock() {
+  local repo=$1 source=$2 ref=$3 page=1 count
+  # GitLab can conceal private resources with a 404. Confirm the file is
+  # absent from the readable root tree at the same ref.
+  while [[ -n $page ]]; do
+    api_get "$repo/tree?ref=$ref&per_page=100&page=$page" "$source" || return 0
+    if [[ $http_status != 200 ]]; then
+      http_problem "$(printf "$ITO_S_REPOSITORY_OR_BRANCH" "$source")"
+      return
+    fi
+    if ! count=$(jq -ers '
+      if length != 1 or (.[0] | type) != "array" then error("expected a tree")
+      else .[0] | if any(.[]; .name == "composer.lock") then "found" else length end end
+    ' "$work/body" 2>/dev/null); then
+      problem "$(printf "$ITO_S_INVALID_JSON_OR_REPOSITORY_TREE" "$source")"
+      return
+    fi
+    if [[ $count == found ]]; then
+      problem "$(printf "$ITO_LOCK_RETRIEVAL_DENIED" "$source")"
+      return
+    fi
+    if ! page=$(next_page "$page" "$count"); then
+      problem "$(printf "$ITO_S_INVALID_NEXT_PAGE" "$source")"
+      return
+    fi
+  done
+  lock_status=missing_lock
+  printf "$ITO_S_NO_COMPOSER_LOCK_AT_REPOSITORY_ROOT" "$source" >&2
+}
+
+rest_known_inventory() {
+  local oid=$1 source=$2
+  [[ -f $inventory_dir/$oid ]] || return 1
+  jq -c --arg src "$source" '.packages[] | . + {source:$src}' "$inventory_dir/$oid" > "$work/lock-rows" || return 1
+  cache_hit "$(jq -r '.size' "$inventory_dir/$oid")"
+  record_object_metric reuse "$oid"
+  lock_status=ok
+  lockfiles_read=$((lockfiles_read + 1))
+}
+
+scan_ref() {
+  local repo=$1 source=$2 ref=$3 oid=''
+  if [[ $rest_metadata == true ]]; then
+    if ! api_request rest "$repo/files/composer.lock?ref=$ref" --head; then
+      problem "$(printf "$ITO_S_NETWORK_OR_TRANSFER_ERROR_CURL_S" "$source" "$curl_status")"
+      return
+    fi
+    case $http_status in
+      200)
+        oid=$(awk 'tolower($1) == "x-gitlab-blob-id:" {gsub(/\r/, ""); id=$2} /^HTTP\// {id=""} END {print id}' "$work/headers")
+        if ! valid_oid "$oid"; then oid=''; rest_metadata=false; fi ;;
+      405|501) rest_metadata=false ;;
+      404) ;; # Older instances may expose only the raw endpoint.
+      *) http_problem "$source"; return ;;
+    esac
+    if [[ $rest_metadata == false ]]; then
+      printf "$ITO_REST_BLOB_FALLBACK" "$source" >&2
+    fi
+    if [[ -n $oid ]]; then
+      record_object_metric object "$oid"
+      record_object_metric lock "$oid"
+      if rest_known_inventory "$oid" "$source"; then return; fi
+    fi
+    if [[ -n $oid ]] && cache_read "$oid"; then
+      record_object_metric disk_hit "$oid"
+      if scan_lock "$work/cached" "$source"; then
+        lock_status=ok
+        local bytes
+        bytes=$(wc -c < "$work/cached")
+        inventory_store "$oid" "$((bytes))"
+        cache_hit "$bytes"
+        record_object_metric reuse "$oid"
+      fi
+      return
+    elif [[ -n $oid ]]; then record_object_metric disk_miss "$oid"
+    fi
+  fi
+  local claimed=false
+  if [[ -n $oid ]] && (( concurrency > 1 )); then
+    if inventory_wait_claim "$oid"; then claimed=true
+    elif rest_known_inventory "$oid" "$source"; then return; fi
+  fi
+  rest_raw_lock "$repo" "$source" "$ref" "$oid"
+  if [[ $claimed == true ]]; then rmdir "$inventory_dir/pending-$oid"; fi
+}
+
+rest_raw_lock() {
+  local repo=$1 source=$2 ref=$3 oid=$4
+  if [[ $cache_enabled == true ]]; then cache_downloads=$((cache_downloads + 1)); fi
+  api_get "$repo/files/composer.lock/raw?ref=$ref" "$source" || return 0
+  case $http_status in
+    200)
+      if [[ -n $oid ]] && ! cache_verify "$oid" "$work/body"; then
+        problem "$(printf "$ITO_S_CONTENT_DOES_NOT_MATCH_THE_GIT_BLOB_ID" "$source")"
+        return
+      fi
+      local size
+      size=$(wc -c < "$work/body")
+      if ! downloaded_lock_rows "$work/body" "$source" "$ref" "$oid" "$((size))"; then
+        problem "$(printf "$ITO_S_INVALID_JSON_OR_COMPOSER_LOCKFILE_STRUCTURE" "$source")"
+        return 0
+      fi
+      lockfiles_read=$((lockfiles_read + 1))
+      lock_status=ok
+      if [[ -n $oid ]]; then
+        cache_write "$oid" "$work/body" || printf "$ITO_COULD_NOT_CACHE_LOCKFILE" >&2
+      fi ;;
+    404) check_missing_lock "$repo" "$source" "$ref" ;;
+    *) http_problem "$source" ;;
+  esac
+}
+
+list_branches() {
+  local repo=$1 source=$2 page=1
+  inventory_complete=false
+  : > "$work/refs"
+  while [[ -n $page ]]; do
+    api_get "$repo/branches?per_page=100&page=$page" "$source (Branches)" || return 0
+    if [[ $http_status != 200 ]]; then
+      http_problem "$source (Branches)"
+      return
+    fi
+    # Use immutable commit IDs for the file and any subsequent tree lookup.
+    if ! jq -cs '
+      if length != 1 or (.[0] | type) != "array" then error("expected a branch list") else .[0][] end
+      | if (.name | type == "string" and length > 0)
+          and (.commit.id | type == "string" and test("^[0-9a-fA-F]{40}([0-9a-fA-F]{24})?$"))
+        then {name, sha: .commit.id} else error("invalid branch") end
+    ' "$work/body" > "$work/branch-page" 2>/dev/null; then
+      problem "$(printf "$ITO_S_INVALID_JSON_OR_BRANCH_LIST" "$source")"
+      return
+    fi
+    cat "$work/branch-page" >> "$work/refs"
+    if ! page=$(next_page "$page" "$(wc -l < "$work/branch-page")"); then
+      problem "$(printf "$ITO_S_INVALID_NEXT_BRANCH_PAGE" "$source")"
+      return
+    fi
+  done
+  inventory_complete=true
+  branches_checked=true
+}
+
+plan_branches() {
+  jq -sr -L "$root/lib" --slurpfile columns "$work/columns" --argjson complete "$1" '
+    include "branches";
+    INDEX(.[]; .name) as $refs
+    | (if $complete then ($refs | keys) else [] end) as $names
+    | $columns[0][] | select_branch($names) as $ref
+    | [.branch, $ref, (if $refs | has($ref) then ($refs[$ref].sha // "?") else "-" end), .optional] | @tsv
+  ' "$work/refs" > "$work/plan"
+}
+
+scan_project() {
+  local repo="$api/projects/$1/repository" source=$2 jobs=$3 slot branch sha optional inventory_complete lock_status
+  [[ $quiet == true ]] || printf "$ITO_CHECKING_S" "$source" >&2
+  list_branches "$repo" "$source"
+  if [[ $tree_search == true && $inventory_complete == true && ! -s $work/refs ]]; then
+    record_empty_project "$source" "$jobs"
+    return
+  fi
+  plan_branches "$inventory_complete"
+  if [[ $tree_search == true ]]; then find_project_trees "$source" "$repo" "$inventory_complete"; return; fi
+  local by_commit
+  if [[ -z $view ]]; then by_commit=$(mktemp -d "$work/commits.XXXXXXXX"); fi
+  : > "$work/snapshots"
+  while IFS=$'\t' read -r slot branch sha optional; do
+    lock_status=unknown
+    : > "$work/lock-rows"
+    if [[ -n $view && $sha != - ]]; then
+      lock_status=pending
+    elif [[ $sha != - ]]; then
+      record_object_metric object "$sha"
+      if [[ -f $by_commit/$sha ]]; then
+        lock_status=$(jq -r '.status' "$by_commit/$sha")
+        jq -c --arg src "$source ($branch)" '.packages[] | . + {source:$src}' "$by_commit/$sha" > "$work/lock-rows"
+        record_object_metric reuse "$sha"
+        if [[ $lock_status == ok ]]; then lockfiles_read=$((lockfiles_read + 1)); fi
+      else
+        scan_ref "$repo" "$source ($branch)" "$sha"
+        if [[ $lock_status == ok || $lock_status == missing_lock ]]; then
+          jq -cs --arg status "$lock_status" '{status:$status,packages:.}' "$work/lock-rows" > "$by_commit/$sha"
+        fi
+      fi
+    elif [[ $inventory_complete == true ]]; then
+      lock_status=missing_branch
+      if [[ $optional != true ]]; then
+        problem "$(printf "$ITO_S_BRANCH_S_IS_MISSING" "$source" "$branch")"
+      fi
+    fi
+    if [[ $lock_status != ok ]]; then : > "$work/lock-rows"; fi
+    jq -cs --arg slot "$slot" --arg branch "$branch" --arg sha "$sha" --arg status "$lock_status" '
+      {slot: $slot, branch: $branch, sha: (if $sha == "-" then null else $sha end),
+       status: $status, packages: INDEX(.[]; .package)}
+    ' "$work/lock-rows" >> "$work/snapshots"
+  done < "$work/plan"
+  record_project "$source" "$1" "$jobs"
+}
+
+record_project() {
+  local source=$1 id=$2 jobs=$3 check_available=${4:-true}
+  if [[ -n $view ]]; then
+    jq -c --arg source "$source" '{source:$source,kind:"branch",name:.slot,branch,sha,status,packages}' \
+      "$work/snapshots" >> "$work/project-observations"
+    project_count=$((project_count + 1))
+    return
+  fi
+  if [[ $action == doctor ]] && jq -se 'all(.[]; .status == "ok" or .status == "missing_lock"
+        or .status == "missing_branch")' "$work/snapshots" >/dev/null; then
+    doctor_locks_ok=true
+  fi
+  local prod_evidence='{"reason":"unavailable"}'
+  if [[ $verify_prod == true && $check_available == true ]]; then
+    check_prod "$source" "$id" "$jobs"
+  elif [[ $verify_prod == true && $check_available == false ]]; then
+    prod_evidence='{"reason":"unsupported"}'
+  fi
+  # A package discovered in a later project must also appear in earlier ones.
+  jq -cs --arg source "$source" --argjson failed "$project_failed" --argjson prod "$prod_evidence" --argjson jobs "$jobs" \
+    '{source: $source, failed: $failed, prod: $prod, jobs: $jobs, snapshots: .}' \
+    "$work/snapshots" >> "$work/data"
+  project_count=$((project_count + 1))
+}
+
+record_unavailable() {
+  if [[ $tree_search == true ]]; then project_count=$((project_count + 1)); return; fi
+  jq -c --arg status "$2" '.[] | {slot: .branch, branch, status: $status, packages: {}}' \
+    "$work/columns" > "$work/snapshots"
+  record_project "$1" "" "$3" unavailable
+}
+
+record_empty_project() {
+  if [[ $tree_search == true ]]; then printf "$ITO_S_EMPTY_REPOSITORY" "$1" >&2
+  else printf "$ITO_S_EMPTY_REPOSITORY_COMPOSER_LOCK_MISSING" "$1" >&2; fi
+  record_unavailable "$1" missing_branch "$2"
+}
+
+project_rows() {
+  jq -rs --arg shape "$1" '
+    if length != 1 then error("expected one document")
+    elif $shape == "single" then .[0]
+    elif (.[0] | type) == "array" then .[0][] else error("expected a project list") end
+    | if type == "object" and (.id | type == "number" and . > 0 and . == floor)
+         and (.path_with_namespace | type == "string" and length > 0)
+      then [.id, .path_with_namespace, (.empty_repo == true)] | @tsv
+      else "invalid" end
+  ' "$work/body" > "$work/projects" 2>/dev/null
+}
+
+scan_project_rows() {
+  local context=$1 id source empty jobs
+  while IFS=$'\t' read -r id source empty; do
+    project_failed=false
+    if [[ $id == invalid ]]; then
+      problem "$(printf "$ITO_S_INVALID_PROJECT_ENTRY" "$context")"
+    elif [[ -n $view ]]; then view_project "$source" "$id"
+    else
+      jobs=$(project_jobs "$source" "$default_jobs")
+      if [[ $empty == true ]]; then record_empty_project "$source" "$jobs"; else scan_project "$id" "$source" "$jobs"; fi
+    fi
+    if [[ $action == doctor ]]; then break; fi
+  done < "$work/projects"
+}
+
+scan_target() {
+  local path=$1 encoded=$2 before=$project_count jobs
+  if [[ -n $view ]]; then view_project "$path"; return; fi
+  project_failed=false
+  jobs=$(project_jobs "$path" "$default_jobs")
+  [[ $quiet == true ]] || printf "$ITO_LOADING_PROJECT_DETAILS_FOR_S" "$path" >&2
+  if [[ $active_api == graphql ]]; then graphql_project "$path" "$jobs"; fi
+  if [[ $active_api == rest || $retry_rest == true ]]; then
+    if api_get "$api/projects/$encoded" "$path"; then
+      if [[ $http_status != 200 ]]; then
+        http_problem "$path"
+      elif project_rows single; then
+        scan_project_rows "$path"
+      else
+        problem "$(printf "$ITO_S_INVALID_JSON_IN_PROJECT_DETAILS" "$path")"
+      fi
+    fi
+  fi
+  # Preserve a failed lookup exactly once, including after a REST retry.
+  if (( project_count == before )); then record_unavailable "$path" unknown "$jobs"; fi
+}
+
+scan_targets() {
+  local path encoded
+  filter_project_rows "$work/targets" 0
+  if [[ $action == scan ]]; then
+    awk '{print $0 "\ttarget"}' "$work/targets" > "$work/queue"
+    scan_project_queue
+    return
+  fi
+  while IFS=$'\t' read -r path encoded; do
+    scan_target "$path" "$encoded"
+    if [[ $action == doctor ]]; then break; fi
+  done < "$work/targets"
+}
+
+scan_group() {
+  local encoded_group list page=1 next id source empty
+  : > "$work/queue"
+  encoded_group=$(jq -nr --arg g "$group" '$g | @uri')
+  list="$api/groups/$encoded_group/projects?include_subgroups=true&with_shared=false&order_by=id&sort=asc&per_page=100"
+  while [[ -n $page ]]; do
+    [[ $quiet == true ]] || printf "$ITO_LOADING_PROJECTS_IN_GROUP_S_PAGE_S" "$group" "$page" >&2
+    api_get "$list&page=$page" "$(printf "$ITO_S_PAGE_S" "$group" "$page")" || break
+    if [[ $http_status != 200 ]]; then
+      http_problem "$(printf "$ITO_S_PAGE_S" "$group" "$page")"
+      break
+    fi
+    # Keep page data separate from the body and headers of per-project requests.
+    if ! project_rows list; then
+      problem "$(printf "$ITO_S_PAGE_S_INVALID_JSON_OR_PROJECT_LIST" "$group" "$page")"
+      break
+    fi
+    if [[ $page == 1 && ! -s $work/projects ]]; then
+      printf "$ITO_GITLAB_REPORTS_NO_VISIBLE_PROJECTS_FOR_GROUP_S" "$group" >&2
+    fi
+    if ! next=$(next_page "$page" "$(wc -l < "$work/projects")"); then
+      problem "$(printf "$ITO_S_PAGE_S_INVALID_NEXT_PAGE" "$group" "$page")"
+      next=''
+    fi
+    filter_project_rows "$work/projects" 1
+    if [[ $action == scan ]]; then
+      while IFS=$'\t' read -r id source empty; do
+        if [[ $id == invalid ]]; then
+          problem "$(printf "$ITO_S_INVALID_PROJECT_ENTRY" "$(printf "$ITO_S_PAGE_S" "$group" "$page")")"
+        else
+          printf '%s\t%s\t%s\n' "$source" "$id" "$empty" >> "$work/queue"
+        fi
+      done < "$work/projects"
+    else
+      scan_project_rows "$(printf "$ITO_S_PAGE_S" "$group" "$page")"
+    fi
+    if [[ $action == doctor ]]; then break; fi
+    page=$next
+  done
+  if [[ $action == scan ]]; then scan_project_queue; fi
+}
+
+render_scan_rows() {
+  if [[ -n $view ]]; then
+    jq -jr -L "$root/lib" --arg layout "$1" --argjson with_info "$with_project_info" -f "$root/lib/view-table.jq" "$work/report"
+    return
+  fi
+  jq -jr -L "$root/lib" --arg layout "$1" --argjson verify "$verify_prod" \
+    --argjson with_info "$with_project_info" --slurpfile columns "$work/columns" \
+    -f "$root/lib/table.jq" "$work/report"
+}
+
+write_scan_csv() (
+  local tmp_csv
+  # Stage next to the destination so readers only see complete CSV files.
+  tmp_csv=$(mktemp ./.itotadori.csv.XXXXXXXX) || exit 1
+  trap 'rm -f -- "$tmp_csv"' EXIT
+  trap 'exit 1' HUP INT TERM
+  render_scan_rows csv > "$tmp_csv" || exit 1
+  mv -f -- "$tmp_csv" ./itotadori.csv || exit 1
+  printf "$ITO_CSV_FILE_S_ITOTADORI_CSV" "$PWD" >&2
+)
+
+root=$(project_root)
+# shellcheck source=lib/transfer.sh
+source "$root/lib/transfer.sh"
+if [[ $# == 1 && $1 == --version ]]; then printf 'itotadori %s\n' "$(cat "$root/VERSION")"; exit 0; fi
+# shellcheck source=lib/language.sh
+source "$root/lib/language.sh"
+select_language "$@"
+set -- ${cli_args[@]+"${cli_args[@]}"}
+# shellcheck source=lib/config.sh
+source "$root/lib/config.sh"
+config_path="$root/.env"
+# shellcheck source=lib/cache.sh
+source "$root/lib/cache.sh"
+# shellcheck source=lib/progress.sh
+source "$root/lib/progress.sh"
+# shellcheck source=lib/workers.sh
+source "$root/lib/workers.sh"
+# shellcheck source=lib/catalog.sh
+source "$root/lib/catalog.sh"
+action=${1:-}
+case ${1:-} in
+  --version) version=$(cat "$root/VERSION"); printf 'itotadori %s\n' "$version"; exit 0 ;;
+  -h|--help) usage; exit 0 ;;
+  convert-yaml)
+    shift
+    case ${1:-} in -h|--help) usage; exit 0 ;; esac
+    convert_yaml "$@"
+    exit 0 ;;
+  cache)
+    [[ $# == 2 && ( $2 == status || $2 == clear ) ]] || die "$ITO_USAGE_ITOTADORI_CACHE_STATUS_CLEAR"
+    load_config "$config_path"
+    cache_dir=$(cache_location)
+    cache_manage "$2"
+    exit 0 ;;
+  scan|doctor|find|grep|projects) shift ;;
+  *) usage >&2; exit 2 ;;
+esac
+file=''
+view='' branch_filter='' stage_filter=''
+concurrency='' profile=false quiet=false progress_last=0
+gitlab_url=''
+group=''
+selected_project='' doctor_detail=false
+tree_search=false
+case $action in find|grep) tree_search=true ;; esac
+name_args='' search_path='' ignore_case=false
+search_text='' file_limit='' total_limit=''
+project_filters='' with_project_info=false
+cache_override=''
+package_args='' constraint='' use_env_packages=false
+coverage=''
+csv_mode=''
+format=table
+while [[ $# -gt 0 ]]; do
+  if [[ $action == projects ]]; then
+    case $1 in -h|--help|--format|--client|--priority|--developer) ;;
+      *) die "$ITO_PROJECTS_SUPPORTS_FORMAT_CLIENT_PRIORITY_AND_DEVELOPER" ;; esac
+  fi
+  case $1 in
+    --view|--branches|--stages|--constraint|--concurrency|--profile|--quiet) [[ $action == scan ]] || die "$(printf "$ITO_S_IS_A_SCAN_OPTION" "$1")" ;;
+    --with-project-info) [[ $action == scan ]] || die "$(printf "$ITO_S_IS_FOR_GITLAB_PACKAGE_SCANS" "$1")" ;;
+    --client|--priority|--developer) [[ $action != doctor ]] || die "$(printf "$ITO_S_IS_FOR_PROJECTS_SCAN_FIND_AND_GREP" "$1")" ;;
+    --name|--path|--ignore-case) [[ $tree_search == true ]] || die "$(printf "$ITO_S_IS_FOR_FIND_AND_GREP_ONLY" "$1")" ;;
+    --text|--max-file-bytes|--max-total-bytes) [[ $action == grep ]] || die "$(printf "$ITO_S_IS_FOR_GREP_ONLY" "$1")" ;;
+    --file|--package|--env-package-list|--only-present|--include-missing|--cache|--no-cache)
+      [[ $tree_search != true ]] || die "$(printf "$ITO_S_DOES_NOT_SUPPORT_S" "$action" "$1")" ;;
+  esac
+  if [[ $action == doctor && ( $1 == --file || $1 == --package || $1 == --format ||
+        $1 == --env-package-list || $1 == --only-present || $1 == --include-missing ) ]]; then
+    die "$ITO_DOCTOR_SUPPORTS_GITLAB_URL_GROUP_AND_PROJECT"
+  fi
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    --with-csv|--csv-only)
+      [[ $action == scan ]] || die "$(printf "$ITO_S_IS_A_SCAN_OPTION" "$1")"
+      [[ -z $csv_mode || $csv_mode == "$1" ]] || die "$ITO_WITH_CSV_AND_CSV_ONLY_ARE_MUTUALLY_EXCLUSIVE"
+      csv_mode=$1; shift; continue ;;
+    --with-project-info) with_project_info=true; shift; continue ;;
+    --profile) profile=true; shift; continue ;;
+    --quiet) quiet=true; shift; continue ;;
+    --ignore-case) ignore_case=true; shift; continue ;;
+    --cache|--no-cache)
+      [[ -z $cache_override || $cache_override == "$1" ]] || die "$ITO_CHOOSE_EITHER_CACHE_OR_NO_CACHE"
+      cache_override=$1; shift; continue ;;
+    --env-package-list) use_env_packages=true; shift; continue ;;
+    --only-present|--include-missing)
+      [[ -z $coverage || $coverage == "$1" ]] || die "$ITO_PRESENCE_OPTIONS_CONFLICT"
+      coverage=$1
+      shift
+      continue ;;
+    --text) [[ $# -ge 2 && -n $2 ]] || die "$ITO_MISSING_VALUE_FOR_TEXT" ;;
+    --concurrency|--view|--branches|--stages|--file|--gitlab-url|--group|--project|--package|--constraint|--format|--name|--path|--max-file-bytes|--max-total-bytes|--client|--priority|--developer)
+      [[ $# -ge 2 && -n $2 && $2 != --* ]] || die "$(printf "$ITO_MISSING_VALUE_FOR_S" "$1")" ;;
+    *) die "$(printf "$ITO_UNKNOWN_OPTION_S" "$1")" ;;
+  esac
+  case $1 in
+    --client|--priority|--developer)
+      [[ $2 == *[![:space:]]* && $2 != *[[:cntrl:]]* ]] || die "$(printf "$ITO_S_REQUIRES_A_NONEMPTY_FILTER" "$1")"
+      project_filters+="${1#--}"$'\t'"$2"$'\n' ;;
+    --text) [[ -z $search_text ]] || die "$ITO_SPECIFY_TEXT_ONCE"; search_text=$2 ;;
+    --max-file-bytes) file_limit=$2 ;;
+    --max-total-bytes) total_limit=$2 ;;
+    --name) name_args+=${name_args:+,}"$2" ;;
+    --path) [[ -z $search_path ]] || die "$ITO_SPECIFY_PATH_ONCE"; search_path=$2 ;;
+    --concurrency) concurrency=$2 ;;
+    --view) view=$2 ;;
+    --branches) branch_filter=$2 ;;
+    --stages) stage_filter=$2 ;;
+    --file) [[ -z $file ]] || die "$ITO_SPECIFY_FILE_ONLY_ONCE"; file=$2 ;;
+    --gitlab-url) gitlab_url=$2 ;;
+    --group) group=$2 ;;
+    --project)
+      [[ $action != scan && -z $selected_project && $2 == *[![:space:]]* && $2 != *[,[:cntrl:]]* ]] \
+        || die "$ITO_PROJECT_SELECTS_ONE_PROJECT_FOR_DOCTOR_FIND_OR_GREP"
+      selected_project=$2
+      if [[ $action == doctor ]]; then doctor_detail=true; fi ;;
+    --package) package_args+=${package_args:+$'\n'}"${2//$'\n'/ }" ;;
+    --constraint)
+      [[ -z $constraint && $2 == *[![:space:]]* && $2 != *$'\n'* ]] || die "$ITO_SPECIFY_CONSTRAINT_ONCE_WITH_A_SINGLE_LINE_EXPRESSION"
+      constraint=$2 ;;
+    --format) format=$2 ;;
+  esac
+  shift 2
+done
+[[ $format == table || $format == json ]] || die "$ITO_FORMAT_MUST_BE_TABLE_OR_JSON"
+if [[ $csv_mode == --csv-only && $format == json ]]; then
+  die "$ITO_CSV_JSON_CONFLICT"
+fi
+if [[ $csv_mode == --with-csv ]]; then
+  [[ ! -e itotadori.csv || -f itotadori.csv ]] || die "$(printf "$ITO_CSV_DESTINATION_S_ITOTADORI_CSV_IS_NOT_A_REGULAR_FILE" "$PWD")"
+  [[ -z $file || ! $file -ef itotadori.csv ]] || die "$ITO_LOCKFILE_AND_CSV_DESTINATION_ARE_IDENTICAL"
+fi
+if [[ -n $file && ( -n $project_filters || $with_project_info == true ) ]]; then
+  die "$ITO_GITLAB_PROJECT_REQUIRED"
+fi
+# shellcheck source=lib/projects.sh
+source "$root/lib/projects.sh"
+command -v jq >/dev/null || die "jq fehlt."
+if [[ $tree_search == true ]]; then
+  # shellcheck source=lib/find.sh
+  source "$root/lib/find.sh"
+  if [[ $action == grep ]]; then
+    # shellcheck source=lib/grep.sh
+    source "$root/lib/grep.sh"
+    [[ -n $search_text && $search_text != *$'\n'* && $search_text != *$'\r'* ]] || die "$ITO_GREP_REQUIRES_A_SINGLE_NONEMPTY_LINE_FOR_TEXT"
+    name_args=${name_args:-'*'}
+  fi
+  configure_find
+fi
+if [[ -z $file ]]; then started=$(jq -n 'now'); fi
+include_missing=false
+if [[ $coverage == --include-missing || ( -z $coverage && $format == table ) ]]; then include_missing=true; fi
+if [[ -z $file || ( $use_env_packages == true && -z ${ITOTADORI_PACKAGES+x} ) ]]; then
+  load_config "$config_path"
+fi
+if [[ -n $file && -n $view$branch_filter$stage_filter ]]; then die "$ITO_VIEWS_REQUIRE_GITLAB"; fi
+if [[ -n $file && ( -n $concurrency || $profile == true ) ]]; then die "$ITO_PERFORMANCE_REQUIRES_GITLAB"; fi
+if [[ $action == scan && -z $file ]]; then
+  if [[ -z $concurrency ]]; then read_setting concurrency ITOTADORI_API_CONCURRENCY 1; fi
+  [[ $concurrency =~ ^[1-8]$ ]] || die "$ITO_INVALID_CONCURRENCY"
+  if [[ -z $view ]]; then read_setting view ITOTADORI_VIEW ''; fi
+  case $view in ''|all|branches|stages) ;; *) die "$ITO_INVALID_VIEW" ;; esac
+  case "$view:$branch_filter:$stage_filter" in branches:*:?*|stages:?*:*) die "$ITO_INVALID_VIEW" ;; esac
+  if [[ -z $branch_filter && $view != stages ]]; then read_setting branch_filter ITOTADORI_BRANCH_FILTER ''; fi
+  if [[ -z $stage_filter ]]; then read_setting stage_filter ITOTADORI_STAGES ''; fi
+  if [[ -z $view ]]; then
+    if [[ -n $branch_filter && -n $stage_filter ]]; then view=all
+    elif [[ -n $branch_filter ]]; then view=branches
+    elif [[ -n $stage_filter ]]; then view=stages; fi
+  fi
+fi
+if [[ $action == grep ]]; then configure_grep; fi
+selection=$(package_selection "$package_args" "$constraint" "$use_env_packages")
+packages=$(jq -c '.names' <<< "$selection")
+if [[ -z $file ]]; then
+  declare configured_projects configured_group
+  read_setting configured_projects GITLAB_PROJECTS ''
+  read_setting configured_group GITLAB_GROUP ''
+fi
+if [[ $action == projects ]]; then
+  read_setting gitlab_url GITLAB_URL ''
+  group=$configured_group
+  projects=$configured_projects
+elif [[ -n $file ]]; then
+  [[ -z $gitlab_url && -z $group ]] || die "$ITO_FILE_AND_GITLAB_OPTIONS_ARE_MUTUALLY_EXCLUSIVE"
+else
+  read_setting api_mode ITOTADORI_API_MODE auto
+  case $api_mode in
+    auto|graphql) active_api=graphql ;;
+    rest) active_api=rest ;;
+    *) die "$ITO_ITOTADORI_API_MODE_MUST_BE_AUTO_GRAPHQL_OR_REST" ;;
+  esac
+  if [[ -z $gitlab_url ]]; then read_setting gitlab_url GITLAB_URL ''; fi
+  projects=''
+  if [[ -z $group ]]; then
+    group=$configured_group
+    projects=$configured_projects
+    [[ $projects == *[![:space:]]* ]] || projects=''
+  fi
+  if [[ -n $selected_project ]]; then projects=$selected_project; fi
+  [[ -n $gitlab_url ]] || die "$(printf "$ITO_MISSING_GITLAB_URL" "$config_path")"
+  [[ $action == doctor || -n $group || -n $projects ]] || die "$(printf "$ITO_SET_GITLAB_GROUP_OR_GITLAB_PROJECTS_IN_S_OR_USE_GROUP" "$config_path")"
+  url_pattern='^https://[^/@?#[:space:]]+(/[^?#[:space:]]*)?$'
+  [[ $gitlab_url =~ $url_pattern ]] || die "$ITO_INVALID_GITLAB_URL"
+  if [[ -z ${GITLAB_TOKEN+x} ]]; then
+    read_setting GITLAB_TOKEN GITLAB_TOKEN ''
+    if [[ -n $GITLAB_TOKEN && -n $file_gitlab_url && ${gitlab_url%/} != "${file_gitlab_url%/}" ]]; then
+      die "$ITO_TOKEN_INSTANCE_MISMATCH"
+    fi
+  fi
+  [[ -n $GITLAB_TOKEN ]] || die "$(printf "$ITO_MISSING_GITLAB_TOKEN_SET_IT_IN_S_OR_THE_ENVIRONMENT" "$config_path")"
+  [[ $GITLAB_TOKEN != *[[:cntrl:]]* ]] || die "$ITO_INVALID_GITLAB_TOKEN"
+  command -v curl >/dev/null || die "$ITO_CURL_IS_REQUIRED"
+  api="${gitlab_url%/}/api/v4"
+  # shellcheck source=lib/graphql.sh
+  source "$root/lib/graphql.sh"
+  # shellcheck source=lib/prod.sh
+  source "$root/lib/prod.sh"
+  # shellcheck source=lib/history.sh
+  source "$root/lib/history.sh"
+fi
+
+umask 077
+declare http_compression
+cache_hits=0 cache_bytes=0 cache_downloads=0
+tree_requests=0
+rest_requests=0 graphql_requests=0 http_errors=0 network_errors=0 graphql_errors=0 fallbacks=0
+incomplete=0 lockfiles_read=0 project_count=0 project_failed=false
+retry_rest=false branches_checked=false
+verify_prod=false default_jobs='[]' doctor_locks_ok=false catalog_selection=false
+history_state=not_checked
+work=$(mktemp -d "${TMPDIR:-/tmp}/itotadori.XXXXXXXX")
+scan_work=$work
+request_metrics=$work/api-metrics
+mkdir "$request_metrics"
+: > "$request_metrics/lane.main"
+trap 'stop_scan_workers; finish' EXIT
+trap 'trap "" HUP INT TERM; cancel_transfer; exit 1' HUP INT TERM
+: > "$work/data"
+: > "$work/history"
+if [[ -z $file ]]; then
+  catalog_group=${GITLAB_GROUP-${configured_group:-$group}}
+  load_project_catalog "$configured_projects" "$catalog_group"
+fi
+if [[ $action == projects || -n $project_filters || $with_project_info == true ]]; then
+  prepare_catalog "$catalog_group"
+else
+  printf '{}\n' > "$work/project-info"
+fi
+if [[ $action == projects ]]; then list_local_projects; exit 0; fi
+if [[ -n $file ]]; then
+  printf '[]\n' > "$work/columns"
+  if [[ ! -e $file ]]; then
+    problem "$(printf "$ITO_S_LOCKFILE_MISSING" "$file")"
+  elif [[ ! -f $file || ! -r $file ]]; then
+    problem "$(printf "$ITO_S_EXPECTED_A_READABLE_REGULAR_FILE" "$file")"
+  elif scan_lock "$file" "$file"; then
+    cat "$work/lock-rows" >> "$work/data"
+  fi
+else
+  if [[ $tree_search == true ]]; then cache_override=--no-cache; fi
+  cache_setup "$cache_override"
+  if [[ $action == scan && -z $view && -f $work/catalog ]] && jq -e '.has_profiles' "$work/catalog" >/dev/null; then view=branches; fi
+  if [[ -n $view ]]; then
+    # shellcheck source=lib/views.sh
+    source "$root/lib/views.sh"
+    prepare_views
+  else
+    stage_columns "$tree_search" "$file_stage_mappings" > "$work/columns"
+  fi
+  if [[ $tree_search == false && -z $view ]]; then read_setting verify_prod ITOTADORI_VERIFY_PROD false; fi
+  [[ $verify_prod == true || $verify_prod == false ]] || die "$ITO_ITOTADORI_VERIFY_PROD_MUST_BE_TRUE_OR_FALSE"
+  if [[ $verify_prod == true ]]; then
+    default_jobs=$(default_production_jobs "$work/catalog")
+    if [[ -f $work/catalog ]]; then
+      jq -c 'INDEX(.projects[] | select(.jobs); .path) | map_values(.jobs)' "$work/catalog" > "$work/project-jobs"
+    fi
+    read_setting prod_environment ITOTADORI_PROD_ENVIRONMENT ''
+    [[ $prod_environment != *[[:cntrl:]]* && ( -z $prod_environment || $prod_environment == *[![:space:]]* ) ]] ||
+      die "$ITO_INVALID_PROD_ENVIRONMENT"
+    if jq -e 'any(.[]; .label == "PROD")' "$work/columns" >/dev/null; then die "$ITO_RESERVED_PROD_COLUMN"; fi
+    prod_branch=$(jq -r '.[-1].branch' "$work/columns")
+  fi
+  if [[ -n $projects || $catalog_selection == true ]]; then prepare_targets; fi
+  if [[ $action == doctor ]]; then doctor_access; fi
+  if [[ -n $projects || $catalog_selection == true ]]; then
+    scan_targets
+  elif [[ -n $group ]]; then
+    if [[ -z $project_filters ]] || jq -e --arg prefix "$group/" 'any(keys[]; startswith($prefix))' "$work/project-info" >/dev/null; then
+      if [[ $active_api == graphql ]]; then graphql_group; fi
+      if [[ $active_api == rest || $retry_rest == true ]]; then scan_group; else scan_targets; fi
+    fi
+  fi
+  if [[ -n $view ]]; then finish_views; exit 0; fi
+  if [[ $action == doctor ]]; then
+    doctor_result
+    exit "$incomplete"
+  elif [[ $tree_search == true ]]; then
+    find_report
+    exit "$incomplete"
+  fi
+fi
+printf '%s\n' "$selection" > "$work/selection"
+jq -cs -L "$root/lib" --slurpfile columns "$work/columns" --argjson verify "$verify_prod" \
+  --argjson with_info "$with_project_info" --slurpfile info "$work/project-info" \
+  --argjson packages "$packages" --argjson full "$include_missing" --arg file "$file" \
+  --slurpfile selection "$work/selection" --arg coverage "$coverage" \
+  --argjson incomplete "$incomplete" -f "$root/lib/report.jq" "$work/data" > "$work/report"
+if [[ $csv_mode == --csv-only ]]; then
+  render_scan_rows csv
+elif [[ $format == json ]]; then
+  jq '.rows' "$work/report"
+else
+  render_scan_rows table
+fi
+if [[ $csv_mode == --with-csv ]]; then write_scan_csv; fi
+printf "$ITO_SUMMARY" >&2
+jq -r '.statistics[]' "$work/report" >&2
+if jq -e '.invalid_versions > 0' "$work/report" >/dev/null; then
+  problem "$ITO_VERSION_EVALUATION_FAILED"
+fi
+if (( incomplete )); then
+  printf "$ITO_ITOTADORI_SCAN_INCOMPLETE" >&2
+  exit 1
+fi
+if jq -e '.matches == 0' "$work/report" >/dev/null; then
+  names=$(jq -r 'join(", ")' <<< "$packages")
+  printf "$ITO_NO_MATCHES_FOR_S_LOCKFILES_EVALUATED_D" "${names:-$ITO_PACKAGES_OF_TYPE_DRUPAL_MODULE}" "$lockfiles_read" >&2
+fi

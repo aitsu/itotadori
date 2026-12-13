@@ -1,0 +1,4 @@
+[
+  {"id": 21, "path_with_namespace": "bereich/team/sub/tiefer/alpha", "default_branch": "develop"},
+  {"id": 32, "path_with_namespace": "bereich/team/ohne-lock", "default_branch": "main"}
+]

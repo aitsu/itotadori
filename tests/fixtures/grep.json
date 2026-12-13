@@ -1,0 +1,66 @@
+[
+  {
+    "path": "web/themes/Hot & cold.css",
+    "type": "blob",
+    "text": "body {}\r\n/* fonts.googleapis.com private-fixture-marker */\r\n/* FONTS.GOOGLEAPIS.COM */\n/* fontsXgoogleapisYcom */\n/* fonts.googleapis.com fonts.googleapis.com */",
+    "oid": "0979e73ffee361052fa44c17c38e554b96c372a4",
+    "size": 161,
+    "binary": false
+  },
+  {
+    "path": "web/themes/copy.scss",
+    "type": "blob",
+    "text": "body {}\r\n/* fonts.googleapis.com private-fixture-marker */\r\n/* FONTS.GOOGLEAPIS.COM */\n/* fontsXgoogleapisYcom */\n/* fonts.googleapis.com fonts.googleapis.com */",
+    "oid": "0979e73ffee361052fa44c17c38e554b96c372a4",
+    "size": 161,
+    "binary": false
+  },
+  {
+    "path": "web/themes/empty.css",
+    "type": "blob",
+    "text": "",
+    "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "size": 0,
+    "binary": false
+  },
+  {
+    "path": "web/themes/image.css",
+    "type": "blob",
+    "text": "prefix\u0000fonts.googleapis.com",
+    "oid": "2cd80714c1ba250cf98ad015b8c39e76688bed21",
+    "size": 27,
+    "binary": true
+  },
+  {
+    "path": "web/themes/big.css",
+    "type": "blob",
+    "text": "/*----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/",
+    "oid": "764da3c0f4d267cf8dff37c66b4aaf73a1119819",
+    "size": 254,
+    "binary": false
+  },
+  {
+    "path": "web/themes/test-only.twig",
+    "type": "blob",
+    "text": "fontsXgoogleapisYcom\nfonts.googleapis.com\n",
+    "oid": "f312426e91b87dc57602977b7c2c3530e7876cb1",
+    "size": 42,
+    "binary": false
+  },
+  {
+    "path": "outside/file.js",
+    "type": "blob",
+    "text": "fonts.googleapis.com",
+    "oid": "435d6e365242b7cc5bbcb7044930224e77795490",
+    "size": 20,
+    "binary": false
+  },
+  {
+    "path": "web/fonts/logo.woff2",
+    "type": "blob",
+    "text": "WOF2\u0000binary",
+    "oid": "86910779c54b67651b55a65fcfe803a8d48aea42",
+    "size": 11,
+    "binary": true
+  }
+]

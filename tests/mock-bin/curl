@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+set +x
+set -euo pipefail
+
+# Accept only the request shape used by the CLI. No sockets are opened.
+[[ $1 == -q ]]
+shift
+compressed=false head_only=false
+while (($#)); do
+  case $1 in
+    --compressed) compressed=true; shift ;;
+    --head) head_only=true; shift ;;
+    --silent|--globoff) shift ;;
+    --connect-timeout|--max-time) shift 2 ;;
+    --header) [[ $2 == @- ]]; shift 2 ;;
+    --data-binary) [[ $2 == @* ]]; request=${2#@}; shift 2 ;;
+    --dump-header) headers=$2; shift 2 ;;
+    --output) body=$2; shift 2 ;;
+    --write-out) [[ $2 == '%{http_code} %{size_download} %{size_upload} %{time_total}' ]]; shift 2 ;;
+    --url) url=$2; shift 2 ;;
+    *) exit 98 ;;
+  esac
+done
+IFS= read -r header
+[[ $url != *"$ITOTADORI_EXPECTED_TOKEN"* ]]
+if [[ -n ${request:-} ]]; then
+  IFS= read -r content_type
+  [[ $header == "Authorization: Bearer $ITOTADORI_EXPECTED_TOKEN" && $content_type == 'Content-Type: application/json' ]]
+  if grep -Fq "$ITOTADORI_EXPECTED_TOKEN" "$request"; then exit 96; fi
+else
+  [[ $header == "PRIVATE-TOKEN: $ITOTADORI_EXPECTED_TOKEN" ]]
+fi
+printf '%s\n' "$url" >> "$ITOTADORI_REQUESTS"
+if [[ $head_only == true && $ITOTADORI_SCENARIO != grep-* ]]; then
+  [[ $url == *"/files/composer.lock?ref="* ]]
+  url=${url/lock\?ref=/lock\/raw?ref=}
+fi
+
+base='https://gitlab.example.org/gitlab/api/v4'
+pages="$base/groups/bereich%2Fteam/projects?include_subgroups=true&with_shared=false&order_by=id&sort=asc&per_page=100"
+repos="$base/projects"
+status=200
+: > "$headers"
+printf -v main_sha '%040d' 1
+printf -v ci_sha '%040d' 2
+printf -v test_sha '%040d' 3
+printf -v ref_sha '%040d' 4
+printf -v release_sha '%040d' 5
+printf -v master_sha '%040d' 6
+if [[ $ITOTADORI_SCENARIO == find-shared || $ITOTADORI_SCENARIO == grep-* ]]; then ref_sha=$main_sha; fi
+files='repository/files/composer.lock/raw?ref='
+branches='repository/branches?per_page=100&page='
+if [[ $url == "$repos/"*"/repository/"* ]]; then
+  id=${url#"$repos/"}
+  id=${id%%/*}
+  [[ $id =~ ^[1-9][0-9]*$ ]] || exit 97
+fi
+case $url in
+  "$base/user")
+    if [[ $ITOTADORI_SCENARIO == auth ]]; then status=401; else printf '{"id":1}\n' > "$body"; fi ;;
+  "https://gitlab.example.org/gitlab/api/graphql")
+    case $ITOTADORI_SCENARIO in
+      offline-graphql) status=404 ;;
+      endpoint-disabled) status=405 ;;
+      auth) status=401 ;;
+      graphql-network) printf '000 12 20 0.500000'; exit 28 ;;
+      malformed-graphql) printf '<html>not JSON</html>\n' > "$body" ;;
+      *)
+        jq -L "$ITOTADORI_FIXTURES" --arg scenario "$ITOTADORI_SCENARIO" --rawfile main "$ITOTADORI_FIXTURES/composer.lock" \
+          --slurpfile release_branches "$ITOTADORI_FIXTURES/release-branches.json" \
+          --slurpfile tree "$ITOTADORI_FIXTURES/tree.json" --slurpfile grep_files "$ITOTADORI_FIXTURES/grep.json" \
+          --rawfile dev "$ITOTADORI_FIXTURES/development.lock" --rawfile test "$ITOTADORI_FIXTURES/test.lock" \
+          -f "$ITOTADORI_FIXTURES/graphql.jq" "$request" > "$body" ;;
+    esac ;;
+  "$repos/"*"/repository/tree?ref="*"&recursive=false"*"&per_page=100&page="[12])
+    case $url in
+      *'&path=absent&'*) status=404 ;;
+      *'&path=web&'*'page=1') printf 'X-Next-Page: 2\r\n' > "$headers"; printf '[]' > "$body" ;;
+      *'&path=web&'*'page=2') printf '[{"type":"tree","path":"web/fonts"}]' > "$body" ;;
+      *'&path='*) exit 97 ;;
+      *) printf '[{"type":"tree","path":"web"}]' > "$body" ;;
+    esac ;;
+  "$repos/"*"/repository/tree?ref="*"&recursive=true"*"&per_page=100&page="[123])
+    sha=${url#*tree?ref=}
+    sha=${sha%%&*}
+    [[ $sha =~ ^[0-9a-f]{40}$ ]]
+    page=${url##*=}
+    case $url in
+      *'&path=web%2Ffonts&'*) directory=web/fonts ;;
+      *'&path=web%2Fthemes&'*) directory=web/themes ;;
+      *'&path=web%2FSchrift%20%26%20Bild&'*) directory='web/Schrift & Bild' ;;
+      *'&path=absent&'*) status=404; directory=absent ;;
+      *'&path=absent%2Fchild&'*) status=404; directory=absent/child ;;
+      *'&path='*) exit 97 ;;
+      *) directory='' ;;
+    esac
+    if [[ $ITOTADORI_SCENARIO == find-denied && $sha == "$test_sha" && $page == 2 ]]; then status=403; fi
+    if [[ $ITOTADORI_SCENARIO == find-group && $id == 16 ]]; then status=403; fi
+    if [[ $ITOTADORI_SCENARIO == find-masked && $directory == web/fonts ]]; then status=404; fi
+    if [[ $ITOTADORI_SCENARIO == find-network && $sha == "$test_sha" ]]; then exit 28; fi
+    if [[ $ITOTADORI_SCENARIO == find-cycle ]]; then page=1; fi
+    if [[ $status == 200 ]]; then
+      tree_fixture=$ITOTADORI_FIXTURES/tree.json
+      if [[ $ITOTADORI_SCENARIO == grep-* ]]; then tree_fixture=$ITOTADORI_FIXTURES/grep.json; fi
+      jq --arg dir "$directory" --arg sha "$sha" --argjson page "$page" --arg scenario "$ITOTADORI_SCENARIO" '
+        map(select($dir == "" or (.path | startswith($dir + "/"))) | {path,type})
+        | if $scenario | startswith("grep-") then map(select((.path | endswith("test-only.twig") | not) or ($sha | endswith("3"))))
+          elif $dir == "" and ($sha | endswith("3")) then . + [{type:"blob",path:"test-only.woff2"}] else . end
+        | .[(($page - 1) * 5):($page * 5)]
+      ' "$tree_fixture" > "$body"
+      if [[ $(jq 'length' "$body") == 5 ]]; then printf 'X-Next-Page: %d\r\n' "$((page+1))" > "$headers"; fi
+      if [[ $ITOTADORI_SCENARIO == find-bad-page && $sha == "$test_sha" && $page == 2 ]]; then printf '[{}]' > "$body"; fi
+    fi ;;
+  "$repos/8/jobs?per_page=100&page="[123]|"$repos/21/jobs?per_page=100&page="[123])
+    page=${url##*=}
+    if [[ $ITOTADORI_SCENARIO == history-denied || ( $ITOTADORI_SCENARIO == shared-denied && $page == 2 ) ]]; then status=403
+    else
+      if [[ $ITOTADORI_SCENARIO == history-limit || ( ( $ITOTADORI_SCENARIO == history-page || $ITOTADORI_SCENARIO == shared-* ) && $page == 1 ) ]]; then
+        printf 'X-Next-Page: %s\r\n' "$((page+1))" > "$headers"
+      fi
+      jq -n -L "$ITOTADORI_FIXTURES" --arg scenario "$ITOTADORI_SCENARIO" --argjson page "$page" \
+        'include "prod-fixture"; history_jobs($scenario; $page)' > "$body"
+    fi ;;
+  "$repos/"*"/deployments?environment=production&status=success&order_by=finished_at&sort=desc&per_page=1")
+    jq -n -L "$ITOTADORI_FIXTURES" --arg scenario "$ITOTADORI_SCENARIO" \
+      'include "prod-fixture"; history_deployment($scenario)' > "$body" ;;
+  "$repos/"*"/pipelines?scope=branches&ref=ref&order_by=id&sort=desc&per_page=1"|\
+  "$repos/"*"/pipelines?scope=branches&ref=release%2Fnext&order_by=id&sort=desc&per_page=1"|\
+  "$repos/"*"/pipelines/44/jobs?per_page=100&page="[12]|\
+  "$repos/"*"/deployments?environment=production&order_by=created_at&sort=desc&per_page=1"|\
+  "$repos/"*"/deployments?environment=live%2FDE&order_by=created_at&sort=desc&per_page=1")
+    id=${url#"$repos/"}
+    id=${id%%/*}
+    [[ $id =~ ^[1-9][0-9]*$ ]] || exit 97
+    kind=${url##*/}
+    kind=${kind%%\?*}
+    if [[ $ITOTADORI_SCENARIO == prod-denied && $id == 21 ]]; then
+      status=403
+    elif [[ $ITOTADORI_SCENARIO == prod-invalid ]]; then
+      printf '{' > "$body"
+    elif [[ $ITOTADORI_SCENARIO == prod-network ]]; then
+      exit 28
+    elif [[ $ITOTADORI_SCENARIO == prod-ambiguous && $kind == jobs && $url == *page=1 ]]; then
+      printf 'X-Next-Page: 2\r\n' > "$headers"
+      jq -n -L "$ITOTADORI_FIXTURES" 'include "prod-fixture"; rest_prod("jobs"; "prod-ambiguous") | map(.name = "release-alternate")' > "$body"
+    elif [[ $ITOTADORI_SCENARIO == prod-page && $kind == jobs && $url == *page=1 ]]; then
+      printf 'X-Next-Page: 2\r\n' > "$headers"
+      printf '[{"name":"other"}]\n' > "$body"
+    else
+      jq -n -L "$ITOTADORI_FIXTURES" --arg scenario "$ITOTADORI_SCENARIO" --arg kind "$kind" \
+        'include "prod-fixture"; rest_prod($kind; $scenario)' > "$body"
+    fi ;;
+  "$repos/bereich%2Fteam%2Fsite-"[0-9][0-9])
+    site=${url##*-}
+    printf '{"id":1%s,"path_with_namespace":"bereich/team/site-%s","default_branch":"main"}\n' "$site" "$site" > "$body" ;;
+  "$repos/"*"/$branches"1)
+    if [[ $ITOTADORI_SCENARIO == release-profile ]]; then
+      jq --arg id "$id" 'map(select(.name != "develop" or $id == "21"))' "$ITOTADORI_FIXTURES/release-branches.json" > "$body"
+    elif [[ $ITOTADORI_SCENARIO == find-empty ]]; then
+      printf '[]\n' > "$body"
+      printf '200 2 0 0.125000'
+      exit
+    else
+      # CI on a later page must take precedence over MAIN.
+      if [[ $id == 21 ]]; then printf 'X-Next-Page: 2\r\n' > "$headers"; fi
+      {
+        printf '[{"name":"test","commit":{"id":"%s"}}' "$test_sha"
+        case "$ITOTADORI_SCENARIO:$id" in
+          master-only:*|mixed-main:8|partial-master:*)
+            printf ',{"name":"master","commit":{"id":"%s"}}' "$master_sha" ;;
+          no-base:*) ;;
+          *)
+            printf ',{"name":"main","commit":{"id":"%s"}}' "$main_sha"
+            case $ITOTADORI_SCENARIO in
+              both-main|main-denied|main-no-lock)
+                printf ',{"name":"master","commit":{"id":"%s"}}' "$master_sha" ;;
+            esac ;;
+        esac
+        if [[ $ITOTADORI_SCENARIO != missing-ref ]]; then
+          printf ',{"name":"ref","commit":{"id":"%s"}}' "$ref_sha"
+        fi
+        if [[ $id == 8 ]]; then
+          printf ',{"name":"release/next","commit":{"id":"%s"}}' "$release_sha"
+        fi
+        printf ']\n'
+      } > "$body"
+    fi ;;
+  "$repos/21/$branches"2)
+    if [[ $ITOTADORI_SCENARIO == partial-inventory || $ITOTADORI_SCENARIO == partial-master ]]; then
+      status=403
+    else
+      printf '[{"name":"ci","commit":{"id":"%s"}}]\n' "$ci_sha" > "$body"
+    fi ;;
+  "$repos/1"[0-9][0-9]"/$files"$main_sha|"$repos/1"[0-9][0-9]"/$files"$test_sha|"$repos/1"[0-9][0-9]"/$files"$ref_sha)
+    cp "$ITOTADORI_FIXTURES/composer.lock" "$body" ;;
+  "$repos/bereich%2Fteam%2Fsub%2Ftiefer%2Falpha")
+    jq '.[] | select(.id == 21)' "$ITOTADORI_FIXTURES/projects-2.json" > "$body" ;;
+  "$repos/bereich%2Fteam%2Fzeta")
+    jq '.[] | select(.id == 8)' "$ITOTADORI_FIXTURES/projects-1.json" > "$body" ;;
+  "$repos/bereich%2Fteam%2Fgesperrt") status=403 ;;
+  "$pages&page=1")
+    if [[ $ITOTADORI_SCENARIO == empty-group ]]; then
+      printf '[]\n' > "$body"
+    else
+      printf 'X-NeXt-PaGe: 2\r\n' > "$headers"
+      if [[ $ITOTADORI_SCENARIO == group-builders ]]; then
+        jq '[.[0]]' "$ITOTADORI_FIXTURES/projects-1.json" > "$body"
+      else
+        cp "$ITOTADORI_FIXTURES/projects-1.json" "$body"
+      fi
+    fi ;;
+  "$pages&page=2")
+    if [[ $ITOTADORI_SCENARIO == broken-page ]]; then
+      cp "$ITOTADORI_FIXTURES/invalid.lock" "$body"
+    else
+      if [[ $ITOTADORI_SCENARIO == group-builders ]]; then
+        jq '[.[0]]' "$ITOTADORI_FIXTURES/projects-2.json" > "$body"
+      else
+        cp "$ITOTADORI_FIXTURES/projects-2.json" "$body"
+      fi
+    fi ;;
+  "$repos/8/$files$master_sha"|"$repos/21/$files$master_sha")
+    cp "$ITOTADORI_FIXTURES/composer.lock" "$body" ;;
+  "$repos/8/$files$main_sha")
+    case $ITOTADORI_SCENARIO in
+      cache-change) cp "$ITOTADORI_FIXTURES/test.lock" "$body" ;;
+      main-denied) status=403 ;;
+      main-no-lock) status=404 ;;
+      *) cp "$ITOTADORI_FIXTURES/development.lock" "$body" ;;
+    esac ;;
+  "$repos/8/$files$ci_sha"|"$repos/8/$files$test_sha"|"$repos/8/$files$ref_sha"|"$repos/8/$files$release_sha")
+    cp "$ITOTADORI_FIXTURES/development.lock" "$body" ;;
+  "$repos/16/$files$main_sha"|"$repos/16/$files$test_sha"|"$repos/16/$files$ref_sha")
+    case $ITOTADORI_SCENARIO in
+      network) exit 28 ;;
+      invalid) cp "$ITOTADORI_FIXTURES/invalid.lock" "$body" ;;
+      hidden|masked-file) status=404 ;;
+      denied) status=403 ;;
+      *) cp "$ITOTADORI_FIXTURES/development.lock" "$body" ;;
+    esac ;;
+  "$repos/16/repository/tree?ref="*"&per_page=100&page=1")
+    if [[ $ITOTADORI_SCENARIO == masked-file ]]; then
+      printf 'Link: <%s>; rel="next"\r\n' "${url%1}2" > "$headers"
+      printf '[{"name":"README.md"}]\n' > "$body"
+    else
+      status=404
+    fi ;;
+  "$repos/16/repository/tree?ref="*"&per_page=100&page=2")
+    printf '[{"name":"composer.lock"}]\n' > "$body" ;;
+  "$repos/21/$files$main_sha"|"$repos/21/$files$ref_sha")
+    cp "$ITOTADORI_FIXTURES/composer.lock" "$body" ;;
+  "$repos/21/$files"[abc]*)
+    if [[ $ITOTADORI_SCENARIO == shared-missing && $url == "$repos/21/$files"a* ]]; then status=404
+    else
+      jq -en -L "$ITOTADORI_FIXTURES" --arg sha "${url##*ref=}" 'include "prod-fixture"; shared_lock($sha)' > "$body"
+    fi ;;
+  "$repos/21/repository/tree?ref="a*"&per_page=100&page=1")
+    [[ $ITOTADORI_SCENARIO == shared-missing ]]
+    printf '[]\n' > "$body" ;;
+  "$repos/21/$files$test_sha") cp "$ITOTADORI_FIXTURES/test.lock" "$body" ;;
+  "$repos/21/$files$ci_sha")
+    case $ITOTADORI_SCENARIO in
+      ci-denied) status=403 ;;
+      ci-no-lock) status=404 ;;
+      ci-invalid) cp "$ITOTADORI_FIXTURES/invalid.lock" "$body" ;;
+      *) cp "$ITOTADORI_FIXTURES/development.lock" "$body" ;;
+    esac ;;
+  "$repos/32/$files$main_sha"|"$repos/32/$files$test_sha"|"$repos/32/$files$ref_sha") status=404 ;;
+  "$repos/32/repository/tree?ref="*"&per_page=100&page=1"|"$repos/21/repository/tree?ref=$ci_sha&per_page=100&page=1"|"$repos/8/repository/tree?ref=$main_sha&per_page=100&page=1")
+    printf '[{"name":"README.md","type":"blob"}]\n' > "$body" ;;
+  "$repos/"*"/repository/files/"*"?ref="*)
+    [[ $ITOTADORI_SCENARIO == grep-* && $head_only == true && ${url##*ref=} =~ ^[0-9a-f]{40}$ ]]
+    encoded=${url#*/repository/files/}
+    encoded=${encoded%%\?*}
+    if [[ $ITOTADORI_SCENARIO == grep-denied && $encoded == *copy.scss ]]; then status=403
+    else
+      jq -er --arg path "$encoded" --arg scenario "$ITOTADORI_SCENARIO" '.[] | select((.path | @uri) == $path)
+        | if $scenario == "grep-bad-size" and (.path | endswith(".twig")) then .size = "?" else . end
+        | "X-Gitlab-Blob-Id: \(.oid)\r\nX-Gitlab-Size: \(.size)\r"' "$ITOTADORI_FIXTURES/grep.json" > "$headers"
+    fi
+    : > "$body"
+    printf '%s 0 0 0.125000' "$status"
+    exit ;;
+  "$repos/"*"/repository/blobs/"*"/raw")
+    [[ $ITOTADORI_SCENARIO == grep-* && $head_only == false ]]
+    oid=${url%/raw}
+    oid=${oid##*/}
+    jq -je --arg oid "$oid" 'first(.[] | select(.oid == $oid)).text' "$ITOTADORI_FIXTURES/grep.json" > "$body"
+    if [[ $ITOTADORI_SCENARIO == grep-truncated && $oid == f312426e91b87dc57602977b7c2c3530e7876cb1 ]]; then printf x >> "$body"; fi ;;
+  *) printf 'Unexpected API request\n' >&2; exit 97 ;;
+esac
+if [[ $head_only == true ]]; then
+  if [[ $ITOTADORI_SCENARIO == cache-old ]]; then status=405
+  elif [[ $status == 200 ]]; then
+    if [[ $ITOTADORI_SCENARIO == cache-bad-id ]]; then oid=$main_sha
+    else
+      bits=1
+      if [[ $ITOTADORI_SCENARIO == cache-sha256 ]]; then bits=256; fi
+      if command -v shasum >/dev/null; then hash=(shasum -a "$bits")
+      else hash=("sha${bits}sum"); fi
+      oid=$({ printf 'blob %d\0' "$(wc -c < "$body")"; cat "$body"; } | "${hash[@]}")
+      oid=${oid%% *}
+    fi
+    printf 'x-GitLab-Blob-Id: %s\r\n' "$oid" >> "$headers"
+  fi
+  : > "$body"
+  printf '%s 0 0 0.125000' "$status"
+  exit
+fi
+if [[ $ITOTADORI_SCENARIO == cache-compression && $compressed == true ]]; then
+  printf 'Content-Encoding: gzip\r\n' >> "$headers"
+  wire=$(gzip -nc "$body" | wc -c)
+  printf '%s %d 0 0.125000' "$status" "$wire"
+  exit
+fi
+# Deterministic metrics make totals, averages and maxima independently testable.
+if [[ $ITOTADORI_SCENARIO == large-transfer ]]; then printf '%s 10000000 90000000 0.250000' "$status"; exit; fi
+if [[ -n ${request:-} ]]; then printf '%s 500 100 0.250000' "$status"
+else printf '%s 200 0 0.125000' "$status"; fi

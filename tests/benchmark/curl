@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Deterministic, socket-free subset of curl and GitLab for scan benchmarks."""
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+from urllib.parse import parse_qs, unquote, urlsplit
+
+START = time.time()
+URL = urlsplit(sys.argv[sys.argv.index("--url") + 1])
+assert URL.netloc == "benchmark.invalid"
+ARGS = sys.argv[1:]
+HEAD = "--head" in ARGS
+
+
+def encoded(value):
+    return json.dumps(value, separators=(",", ":")).encode()
+
+
+def content(sha):
+    version = VERSIONS[sha]
+    if object_folder is not None:
+        return (object_folder / version).read_bytes()
+    packages = [{"name": "drupal/webform", "type": "drupal-module", "version": version}]
+    packages += [{"name": "example/lib-%d" % i, "version": "1.0", "type": "library"}
+                 for i in range(int(os.environ.get("BENCH_LIBRARIES", "64")))]
+    return encoded({"packages": packages, "packages-dev": [
+        {"name": "drupal/token", "type": "drupal-module", "version": "1.0"}]})
+
+
+def blob_id(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def jobs(graphql):
+    result = []
+    for i, (name, ref, sha) in enumerate([("test", "test", COMMITS[1]),
+                                          ("ref", "ref", COMMITS[2]),
+                                          ("prod", "ref", COMMITS[3])], start=1):
+        stamp = "2026-01-03T11:00:00Z"
+        job = {"id": i, "name": "deploy-" + name}
+        if graphql:
+            job.update(status="SUCCESS", createdByTag=False, refName=ref,
+                       finishedAt=stamp, pipeline={"commit": {"sha": sha}})
+        else:
+            job.update(status="success", tag=False, ref=ref, finished_at=stamp, commit={"id": sha},
+                       pipeline={"id": i, "ref": ref, "sha": sha})
+        result.append(job)
+    return result
+
+
+def graphql(req):
+    query = req["query"]
+    variables = req["variables"]
+    name = re.search(r"query\s+(\w+)", query)[1]
+    path = variables["path"]
+    project = {"id": "gid://gitlab/Project/%d" % int(path.rsplit("-", 1)[1]), "fullPath": path}
+    if "jobs(first:" in query:
+        project["jobs"] = {"nodes": jobs(True), "pageInfo": {"hasNextPage": False, "endCursor": None}}
+    repo = {}
+    if "branchCount" in query:
+        repo.update(branchCount=len(BRANCHES), branchNames=list(BRANCHES), empty=False)
+    for alias, ref in re.findall(r'(\w+):\s*commit\(ref:\s*"refs/heads/([^"]+)"\)', query):
+        repo[alias] = {"sha": BRANCHES[ref]} if ref in BRANCHES else None
+    pattern = r'(?:(\w+):\s*)?blobs\(paths:\s*\["composer.lock"\],\s*ref:\s*("[^"]+"|\$\w+)[^)]*\)\s*\{\s*nodes\s*\{([^}]*)\}'
+    for alias, expr, fields in re.findall(pattern, query):
+        ref = variables[expr[1:]] if expr.startswith("$") else json.loads(expr)
+        sha = BRANCHES.get(ref, ref)
+        nodes = []
+        if sha in VERSIONS:
+            raw = content(sha)
+            values = {"oid": blob_id(raw), "rawBlob": raw.decode(), "rawSize": str(len(raw))}
+            nodes.append({k: values[k] for k in fields.split()})
+        repo[alias or "blobs"] = {"nodes": nodes}
+    if repo:
+        project["repository"] = repo
+    assert repo or "jobs" in project, name
+    return encoded({"data": {"currentUser": {"id": "gid://gitlab/User/1"}, "project": project}}), name
+
+
+def rest():
+    path = unquote(URL.path)
+    if "/repository/branches" in path:
+        return encoded([{"name": name, "commit": {"id": sha}} for name, sha in BRANCHES.items()]), "branches"
+    if path.endswith("/jobs"):
+        return encoded(jobs(False)), "jobs"
+    if "/files/composer.lock" in path:
+        raw = content(parse_qs(URL.query)["ref"][0])
+        if HEAD:
+            headers.append("X-Gitlab-Blob-Id: " + blob_id(raw))
+        return (b"" if HEAD else raw), ("blob-meta" if HEAD else "raw")
+    assert re.fullmatch(r"/api/v4/projects/bench/site-\d+", path), path
+    return encoded({"id": int(path.rsplit("-", 1)[1]), "path_with_namespace": path.split("projects/")[1]}), "project"
+
+
+headers = ["HTTP/1.1 200 OK"]
+uploaded = 0
+sys.stdin.buffer.read()
+if URL.path == "/api/graphql":
+    request = Path(ARGS[ARGS.index("--data-binary") + 1][1:]).read_bytes()
+    uploaded = len(request)
+    request = json.loads(request)
+object_folder = None
+if "BENCH_PROJECT_OBJECTS" in os.environ:
+    if URL.path == "/api/graphql":
+        number = int(request["variables"]["path"].rsplit("-", 1)[1])
+    else:
+        match = re.match(r"/api/v4/projects/(?:bench/site-)?(\d+)(?:/|$)", unquote(URL.path))
+        assert match, URL.path
+        number = int(match[1])
+    object_folder = Path(os.environ["BENCH_PROJECT_OBJECTS"]) / str(number)
+    COMMITS = json.loads((object_folder / "commits.json").read_text())
+else:
+    COMMITS = ["%040x" % i for i in range(1, 5)]
+BRANCHES = dict(zip(("main", "ci", "test", "ref"), [COMMITS[i] for i in (0, 0, 1, 2)]))
+VERSIONS = dict(zip(COMMITS, ("6.3.2", "6.3.2", "6.3.3", "6.3.1")))
+if URL.path == "/api/graphql":
+    body, operation = graphql(request)
+else:
+    body, operation = rest()
+time.sleep(float(os.environ["BENCH_DELAY_MS"]) / 1000)
+compressed = "--compressed" in ARGS and not HEAD
+if compressed:
+    headers.append("Content-Encoding: gzip")
+down = len(gzip.compress(body, mtime=0)) if compressed else len(body)
+Path(ARGS[ARGS.index("--output") + 1]).write_bytes(body)
+Path(ARGS[ARGS.index("--dump-header") + 1]).write_bytes(("\r\n".join(headers) + "\r\n\r\n").encode())
+stop = time.time()
+with open(os.environ["BENCH_LOG"], "a") as log:
+    log.write("%s %.9f %.9f %d %d\n" % (operation, START, stop, down, uploaded))
+print("200 %d %d %.6f" % (down, uploaded, stop - START), end="")

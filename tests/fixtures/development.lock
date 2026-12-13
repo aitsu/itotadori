@@ -1,0 +1,8 @@
+{
+  "packages": [
+    {"name": "drupal/core", "version": "11.2.1", "type": "drupal-core"}
+  ],
+  "packages-dev": [
+    {"name": "drupal/token", "version": "1.16.0-beta1", "type": "drupal-module"}
+  ]
+}

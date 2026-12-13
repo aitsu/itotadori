@@ -1,0 +1,12 @@
+[
+  {"type":"tree","path":"web/fonts/directory.woff2"},
+  {"type":"blob","path":"web/fonts/open_sans.ttf"},
+  {"type":"blob","path":"web/fonts/Open_Sans.WOFF2"},
+  {"type":"blob","path":"web/fonts/sub/open_sans.woff2"},
+  {"type":"blob","path":"web/fonts/icon+[1].woff2"},
+  {"type":"blob","path":"web/fonts-old/open_sans.ttf"},
+  {"type":"blob","path":"web/Schrift & Bild/Ä.woff2"},
+  {"type":"blob","path":"web/fonts/icon1.woff2"},
+  {"type":"commit","path":"web/fonts/vendor.woff2"},
+  {"type":"blob","path":"other/README.md"}
+]

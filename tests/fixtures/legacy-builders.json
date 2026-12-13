@@ -1,0 +1,12 @@
+{
+  "jobs": [
+    "deploy-production"
+  ],
+  "projects": {
+    "Example City (Intranet)": {
+      "jobs": [
+        "deploy-intranet-production"
+      ]
+    }
+  }
+}

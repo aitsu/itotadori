@@ -1,0 +1,6 @@
+{
+  "packages": [
+    {"name": "drupal/redirect", "version": "1.10.0", "type": "drupal-module"}
+  ],
+  "packages-dev": []
+}

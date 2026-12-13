@@ -1,0 +1,10 @@
+{
+  "packages": [
+    {"name": "drupal/core", "version": "10.4.6", "type": "drupal-core"},
+    {"name": "drupal/token", "version": "1.15.0", "type": "drupal-module"},
+    {"name": "example/helper", "version": "v1.0.0", "type": "library"}
+  ],
+  "packages-dev": [
+    {"name": "drupal/token_filter", "version": "dev-main", "type": "drupal-module"}
+  ]
+}

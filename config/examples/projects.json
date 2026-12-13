@@ -1,0 +1,19 @@
+{
+  "files": {
+    "team_members": "team_members.json",
+    "clients": "clients.json",
+    "builders": "builders.json"
+  },
+  "projects": {
+    "Example City (City Portal)": {
+      "path": "bereich/team/zeta",
+      "code": "POR",
+      "priority": "hoch",
+      "status": "aktiv"
+    },
+    "Example City (Intranet)": {
+      "path": "bereich/team/sub/tiefer/alpha",
+      "code": "INT"
+    }
+  }
+}

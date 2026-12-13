@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Itotadori 1.0.0\n"
+"PO-Revision-Date: 2026-12-13 13:07+0000\n"
+"Last-Translator: Itotadori maintainers\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "14s_http_d_network_d_graphql_d"
+msgid "  %-14s HTTP %d | Network %d | GraphQL %d\n"
+msgstr "  %-14s HTTP %d | Netzwerk %d | GraphQL %d\n"
+
+msgctxt "14s_total_d_graphql_d_rest_d"
+msgid "  %-14s Total %d | GraphQL %d | REST %d\n"
+msgstr "  %-14s Gesamt %d | GraphQL %d | REST %d\n"
+
+msgctxt "absent"
+msgid " | Absent {}"
+msgstr " | Fehlt {}"
+
+msgctxt "access_denied"
+msgid "access denied"
+msgstr "kein Zugriff"
+
+msgctxt "access_denied_http_s"
+msgid "Access denied (HTTP %s)"
+msgstr "Zugriff verweigert (HTTP %s)"
+
+msgctxt "also_the_last_successful_job"
+msgid "also the last successful job"
+msgstr "zugleich letzter erfolgreicher Job"
+
+msgctxt "ambiguous_job"
+msgid "ambiguous job"
+msgstr "Job mehrdeutig"
+
+msgctxt "api_recommendation_verification_incomplete"
+msgid "API recommendation           Verification incomplete\n"
+msgstr "API-Empfehlung               Prüfung unvollständig\n"
+
+msgctxt "api_statistics"
+msgid "\nAPI statistics\n"
+msgstr "\nAPI-Statistik\n"
+
+msgctxt "api_summary"
+msgid "\nAPI statistics | Total %d | GraphQL %d | REST %d | HTTP errors %d | Network errors %d | GraphQL errors %d | REST fallbacks %d%s\n"
+msgstr "\nAPI-Statistik | Gesamt %d | GraphQL %d | REST %d | HTTP-Fehler %d | Netzwerkfehler %d | GraphQL-Fehler %d | REST-Fallbacks %d%s\n"
+
+msgctxt "api_unsupported"
+msgid "API unsupported"
+msgstr "API nicht unterstützt"
+
+msgctxt "awaiting_manual_action"
+msgid "awaiting manual action"
+msgstr "manuell offen"
+
+msgctxt "blob_cache_hits_d_fetches_d_reused_s_uncompressed"
+msgid "Blob cache | Hits %d | Fetches %d | Reused %s (uncompressed)\n"
+msgstr "Blob-Cache | Treffer %d | Inhaltsabrufe %d | Wiederverwendet %s (unkomprimiert)\n"
+
+msgctxt "blob_cache_off"
+msgid "Blob cache | off"
+msgstr "Blob-Cache | aus"
+
+msgctxt "hash_tools_required"
+msgid "Blob verification requires shasum or both sha1sum and sha256sum."
+msgstr "Die Blob-Prüfung benötigt shasum oder sha1sum und sha256sum."
+
+msgctxt "branch_missing"
+msgid "Branch missing"
+msgstr "Branch fehlt"
+
+msgctxt "branch_query_s_lockfile_query_s_batched_query_s"
+msgid "Branch query                 %s\nLockfile query               %s\nBatched query                %s\n"
+msgstr "Branch-Abfrage               %s\nLockdatei-Abfrage            %s\nGebündelte Abfrage           %s\n"
+
+msgctxt "cache_directory_is_not_owned_by_this_user_s"
+msgid "Cache directory is not owned by this user (%s)."
+msgstr "Kein eigenes Cache-Verzeichnis (%s)."
+
+msgctxt "canceled"
+msgid "canceled"
+msgstr "abgebrochen"
+
+msgctxt "cannot_create_destination_s"
+msgid "Cannot create destination: %s"
+msgstr "Zieldatei konnte nicht angelegt werden: %s"
+
+msgctxt "cannot_create_temporary_file"
+msgid "Cannot create temporary file."
+msgstr "Temporäre Datei konnte nicht angelegt werden."
+
+msgctxt "cannot_open_private_cache_directory_s"
+msgid "Cannot open private cache directory (%s)."
+msgstr "Privates Cache-Verzeichnis kann nicht geöffnet werden (%s)."
+
+msgctxt "cannot_read_cache_entry"
+msgid "Cannot read cache entry."
+msgstr "Cache-Eintrag nicht lesbar."
+
+msgctxt "cannot_read_configuration_s"
+msgid "Cannot read configuration (%s)."
+msgstr "Konfiguration nicht lesbar (%s)."
+
+msgctxt "cannot_read_directory_s"
+msgid "Cannot read directory: %s"
+msgstr "Verzeichnis nicht lesbar: %s"
+
+msgctxt "catalog_check_project_assignments_and_field_types"
+msgid "Catalog: Check project assignments and field types."
+msgstr "Katalog: Projektzuordnungen und Feldtypen prüfen."
+
+msgctxt "catalog_check_projects_and_file_references_in_s"
+msgid "Catalog: Check projects and file references in %s."
+msgstr "Katalog: Projekte und Dateiverweise in %s prüfen."
+
+msgctxt "catalog_invalid_file_path_for_s"
+msgid "Catalog: Invalid file path for %s."
+msgstr "Katalog: Ungültiger Dateipfad für %s."
+
+msgctxt "catalog_missing_or_unreadable_file_s"
+msgid "Catalog: Missing or unreadable file: %s"
+msgstr "Katalog: Datei fehlt oder ist nicht lesbar: %s"
+
+msgctxt "stage_fallback_invalid"
+msgid "Check stage mapping. Only optional branches can have a fallback."
+msgstr "Stage-Zuordnung prüfen. Nur optionale Branches dürfen einen Ersatz haben."
+
+msgctxt "checking_s"
+msgid "Checking %s …\n"
+msgstr "Prüfe %s …\n"
+
+msgctxt "choose_either_cache_or_no_cache"
+msgid "Choose either --cache or --no-cache."
+msgstr "Nur --cache oder --no-cache angeben."
+
+msgctxt "client"
+msgid "Client"
+msgstr "Kunde"
+
+msgctxt "client_contact"
+msgid "Client contact"
+msgstr "Kundenkontakt"
+
+msgctxt "code"
+msgid "Code"
+msgstr "Kürzel"
+
+msgctxt "composer_lock_readable"
+msgid "composer.lock readable"
+msgstr "composer.lock lesbar"
+
+msgctxt "compression_statistics"
+msgid "Compression | Responses %d | Transferred %s | Uncompressed %s | Difference %s\n"
+msgstr "Kompression | Antworten %d | Übertragen %s | Entpackt %s | Differenz %s\n"
+
+msgctxt "configured_job"
+msgid "Configured job"
+msgstr "Konfigurierter Job"
+
+msgctxt "configured_jobs"
+msgid "Configured jobs"
+msgstr "Konfigurierte Jobs"
+
+msgctxt "conflicting_evidence"
+msgid "conflicting evidence"
+msgstr "widersprüchlich"
+
+msgctxt "constraint"
+msgid "Constraint"
+msgstr "Bedingung"
+
+msgctxt "content_search_statistics"
+msgid "Content search | Fetches %d | Budgeted %s | Reused %d | Binary files %d | Skipped by limit %d\n"
+msgstr "Inhaltssuche | Inhaltsabrufe %d | Dafür angesetzt %s | Wiederverwendet %d | Binärdateien %d | Durch Limit übersprungen %d\n"
+
+msgctxt "conversion_failed_s"
+msgid "Conversion failed: %s"
+msgstr "Konvertierung fehlgeschlagen: %s"
+
+msgctxt "could_not_authenticate_to_an_api"
+msgid "Could not authenticate to an API."
+msgstr "Keine angemeldete API-Verbindung möglich."
+
+msgctxt "could_not_cache_lockfile"
+msgid "Could not cache lockfile.\n"
+msgstr "Lockdatei konnte nicht im Cache gespeichert werden.\n"
+
+msgctxt "could_not_evaluate_composer_lock_in_the_test_project"
+msgid "Could not evaluate composer.lock in the test project."
+msgstr "Im Testprojekt konnte keine composer.lock ausgewertet werden."
+
+msgctxt "version_evaluation_failed"
+msgid "Could not evaluate one or more locked versions using Composer rules."
+msgstr "Mindestens eine Lock-Version konnte nicht nach Composer-Regeln ausgewertet werden."
+
+msgctxt "could_not_retrieve_deployment_data"
+msgid "Could not retrieve deployment data."
+msgstr "Die Übertragung der Deployment-Daten ist fehlgeschlagen."
+
+msgctxt "created"
+msgid "  Created"
+msgstr "  Erstellt"
+
+msgctxt "csv_destination_s_itotadori_csv_is_not_a_regular_file"
+msgid "CSV destination %s/itotadori.csv is not a regular file."
+msgstr "Das CSV-Ziel %s/itotadori.csv ist keine reguläre Datei."
+
+msgctxt "csv_file_s_itotadori_csv"
+msgid "CSV file: %s/itotadori.csv\n"
+msgstr "CSV-Datei: %s/itotadori.csv\n"
+
+msgctxt "csv_json_conflict"
+msgid "--csv-only and --format json select different stdout formats."
+msgstr "--csv-only und --format json wählen unterschiedliche Ausgaben für stdout."
+
+msgctxt "curl_is_required"
+msgid "curl is required."
+msgstr "curl fehlt."
+
+msgctxt "current_commit"
+msgid "current commit"
+msgstr "aktueller Commit"
+
+msgctxt "corrupt_cache_entry"
+msgid "Damaged or unreadable cache entry. Fetching lockfile again.\n"
+msgstr "Beschädigter oder nicht lesbarer Cache-Eintrag. Lade die Lockdatei erneut.\n"
+
+msgctxt "deployment_status"
+msgid "  Deployment status"
+msgstr "  Deployment-Status"
+
+msgctxt "destination_already_exists_s"
+msgid "Destination already exists: %s"
+msgstr "Zieldatei existiert bereits: %s"
+
+msgctxt "destination_selected_more_than_once_s"
+msgid "Destination selected more than once: %s"
+msgstr "Zieldatei mehrfach ausgewählt: %s"
+
+msgctxt "developers"
+msgid "Developers"
+msgstr "Entwickelnde"
+
+msgctxt "different_branch"
+msgid "different branch"
+msgstr "anderer Branch"
+
+msgctxt "different_commit"
+msgid "different commit"
+msgstr "anderer Commit"
+
+msgctxt "different_environment"
+msgid "different environment"
+msgstr "anderes Environment"
+
+msgctxt "different_source"
+msgid "different source"
+msgstr "andere Quelle"
+
+msgctxt "disabled_itotadori_verify_prod_false"
+msgid "disabled (ITOTADORI_VERIFY_PROD=false)"
+msgstr "deaktiviert (ITOTADORI_VERIFY_PROD=false)"
+
+msgctxt "doctor_supports_gitlab_url_group_and_project"
+msgid "doctor supports --gitlab-url, --group and --project."
+msgstr "doctor unterstützt --gitlab-url, --group und --project."
+
+msgctxt "duplicate_column_names_in_the_matrix"
+msgid "Duplicate column names in the matrix."
+msgstr "Doppelte Spaltennamen in der Matrix."
+
+msgctxt "duplicate_gitlab_path"
+msgid "Duplicate GitLab path."
+msgstr "Mehrfach zugeordneter GitLab-Pfad."
+
+msgctxt "duplicate_key_or_multiple_documents"
+msgid "Duplicate key or multiple documents."
+msgstr "Doppelter Schlüssel oder mehrere Dokumente."
+
+msgctxt "each_branch_can_have_only_one_stage_column"
+msgid "Each branch can have only one stage column."
+msgstr "Jeder Branch darf nur eine eigene Stage-Spalte haben."
+
+msgctxt "elapsed_total_3f_s_api_3f_s"
+msgid "\nElapsed | Total %.3f s | API %.3f s"
+msgstr "\nLaufzeit | Gesamt %.3f s | API %.3f s"
+
+msgctxt "package_list_empty"
+msgid "--env-package-list requires a nonempty ITOTADORI_PACKAGES list."
+msgstr "--env-package-list benötigt eine nicht leere Liste in ITOTADORI_PACKAGES."
+
+msgctxt "environment_missing"
+msgid "environment missing"
+msgstr "Environment fehlt"
+
+msgctxt "errors"
+msgid "Errors"
+msgstr "Fehler"
+
+msgctxt "evidence"
+msgid "Evidence"
+msgstr "Nachweis"
+
+msgctxt "expected_a_list_of_person_ids"
+msgid "Expected a list of person IDs."
+msgstr "Liste von Personen-IDs erwartet."
+
+msgctxt "expected_a_mapping_list_or_text"
+msgid "Expected a mapping, list or text."
+msgstr "Mapping, Liste oder Text erwartet."
+
+msgctxt "expected_a_nonempty_list_of_job_names"
+msgid "Expected a nonempty list of job names."
+msgstr "Nicht leere Liste von Jobnamen erwartet."
+
+msgctxt "expected_an_object"
+msgid "Expected an object."
+msgstr "Objekt erwartet."
+
+msgctxt "expected_exactly_one_yaml_document"
+msgid "Expected exactly one YAML document."
+msgstr "Genau ein YAML-Dokument erwartet."
+
+msgctxt "failed"
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgctxt "file_and_gitlab_options_are_mutually_exclusive"
+msgid "--file and GitLab options are mutually exclusive."
+msgstr "--file und GitLab-Optionen schließen sich aus."
+
+msgctxt "file_limit_s_b"
+msgid "File limit %s B"
+msgstr "Dateigrenze %s B"
+
+msgctxt "file_matches"
+msgid "File matches"
+msgstr "Dateitreffer"
+
+msgctxt "file_path"
+msgid "File path"
+msgstr "Dateipfad"
+
+msgctxt "file_search_projects_d_tree_pages_requested_d"
+msgid "File search | Projects %d | Tree pages requested %d\n"
+msgstr "Dateisuche | Projekte %d | Baumseiten angefragt %d\n"
+
+msgctxt "find_requires_at_least_one_name_pattern"
+msgid "find requires at least one --name PATTERN."
+msgstr "find benötigt mindestens ein --name MUSTER."
+
+msgctxt "finished"
+msgid "  Finished"
+msgstr "  Beendet"
+
+msgctxt "format_must_be_table_or_json"
+msgid "Format must be table or json."
+msgstr "Format muss table oder json sein."
+
+msgctxt "gitlab_denied_access_to_deployment_data"
+msgid "GitLab denied access to deployment data."
+msgstr "GitLab verweigert den Zugriff auf die Deployment-Daten."
+
+msgctxt "gitlab_path_missing"
+msgid "GitLab path missing."
+msgstr "GitLab-Pfad fehlt."
+
+msgctxt "invalid_project_selection"
+msgid "GITLAB_PROJECTS: Specify a full project path, an HTTPS project URL for this instance or a short name with GITLAB_GROUP."
+msgstr "GITLAB_PROJECTS: Vollständigen Projektpfad, HTTPS-Projekt-URL der Instanz oder Kurznamen mit GITLAB_GROUP angeben."
+
+msgctxt "gitlab_reports_no_visible_projects_for_group_s"
+msgid "GitLab reports no visible projects for group %s.\n"
+msgstr "GitLab meldet keine sichtbaren Projekte für die Gruppe %s.\n"
+
+msgctxt "invalid_gitlab_url"
+msgid "GitLab requires an HTTPS base URL without credentials, query or fragment."
+msgstr "GitLab benötigt eine HTTPS-Basis-URL ohne Zugangsdaten, Query oder Fragment."
+
+msgctxt "graphql_and_authentication_ok"
+msgid "GraphQL and authentication   OK\n"
+msgstr "GraphQL und Anmeldung        OK\n"
+
+msgctxt "graphql_and_authentication_s"
+msgid "GraphQL and authentication   %s\n"
+msgstr "GraphQL und Anmeldung        %s\n"
+
+msgctxt "graphql_authentication_failed"
+msgid "GraphQL authentication failed"
+msgstr "GraphQL-Authentifizierung fehlgeschlagen"
+
+msgctxt "graphql_query_or_access_error"
+msgid "GraphQL query or access error"
+msgstr "GraphQL meldet einen Abfrage- oder Zugriffsfehler"
+
+msgctxt "graphql_query_unsupported_by_this_instance"
+msgid "GraphQL query unsupported by this instance"
+msgstr "GraphQL-Abfrage wird von der Instanz nicht unterstützt"
+
+msgctxt "graphql_size_limit_reached"
+msgid "GraphQL size limit reached"
+msgstr "GraphQL-Größenlimit erreicht"
+
+msgctxt "invalid_grep_limits"
+msgid "grep limits must be nonnegative byte counts with at most 15 digits."
+msgstr "Die grep-Grenzen müssen nichtnegative Bytezahlen mit höchstens 15 Stellen sein."
+
+msgctxt "grep_requires_a_single_nonempty_line_for_text"
+msgid "grep requires a single nonempty line for --text."
+msgstr "grep benötigt einen einzeiligen, nicht leeren --text."
+
+msgctxt "grep_requires_iconv_for_utf_8_verification"
+msgid "grep requires iconv for UTF-8 verification."
+msgstr "grep benötigt iconv zur UTF-8-Prüfung."
+
+msgctxt "help"
+msgid "Aitsu Itotadori\n\n  itotadori [--lang en|de] COMMAND [OPTIONS]\n  itotadori --version\n  itotadori scan --file FILE [--package NAME] [--format table|json]\n  itotadori scan [--gitlab-url HTTPS-URL] [--group GROUP] [OPTIONS]\n  itotadori projects [--client CLIENT] [--priority PRIORITY] [--developer NAME]\n  itotadori find --name PATTERN [--path DIRECTORY] [--ignore-case]\n  itotadori grep --text TEXT [--name PATTERN] [--max-file-bytes N] [--max-total-bytes N]\n  itotadori doctor [--project PROJECT]\n  itotadori cache status|clear\n  itotadori convert-yaml FILE.yml [MORE.yaml ...]\n\nProfile reports (GitLab scan)\n  --view branches|stages|all   --branches main,release   --stages CI,TEST\n  ITOTADORI_VIEW and ITOTADORI_STAGES set defaults.\n  ITOTADORI_BRANCH_FILTER sets the --branches default across project profiles.\n  With GITLAB_GROUP and an empty GITLAB_PROJECTS, ITOTADORI_BUILDERS_FILE\n  supplies shared stages and jobs. Project overrides require a project catalog.\n  itotadori scan --view stages --stages PROD --package drupal/token\n\nTry it offline\n  ./bin/itotadori scan --file ./tests/fixtures/composer.lock --package drupal/token\n\nGitLab setup\n  Copy .env.example to .env and set GITLAB_URL, GITLAB_TOKEN and GITLAB_GROUP.\n  Set GITLAB_PROJECTS for an explicit project list or a catalog. Select companion\n  files with ITOTADORI_TEAM_MEMBERS_FILE, ITOTADORI_CLIENTS_FILE and ITOTADORI_BUILDERS_FILE.\n  Command options override environment variables, which override .env values.\n  doctor checks API access. doctor --project shows branches, commits and deployment evidence.\n  ITOTADORI_API_MODE=auto tries GraphQL and falls back to REST on incompatible instances.\n\nPackage reports\n  --package NAME[,NAME...]   Select exact names; repeat for more packages.\n  --constraint EXPR          Apply a Composer version constraint, e.g. '<1.16.0'.\n                             Use --package 'drupal/token:^1.15' for a package-specific rule.\n  --env-package-list         Include ITOTADORI_PACKAGES from the environment or .env.\n  --only-present             Show matches only. --include-missing includes absent packages.\n  --with-project-info        Include local project details in GitLab reports.\n  --with-csv                 Also write itotadori.csv in the working directory.\n  --csv-only                 Write only CSV to stdout.\n  --concurrency N            Allow 1 to 8 simultaneous package-scan requests (default 1).\n  --profile                  Show request operations, latency and immutable-object reuse.\n  --quiet                    Suppress progress messages and keep diagnostics and statistics.\n  --cache / --no-cache       Override the lockfile cache for one scan or diagnosis.\n  A scan without package names selects Drupal module packages. Branch versions come\n  from composer.lock. ITOTADORI_BRANCHES sets their order (default main,ci,test,ref).\n  In a profile, branches come from its branches list. Each selected stage reads the\n  commit of its last successful job on the configured source branch.\n  Read YAML catalogs directly with Python 3 and PyYAML or Ruby with Psych and JSON.\n\nFile searches\n  --name matches whole filenames; quote '*' and '?' patterns.\n  --path restricts the search to a repository directory. --ignore-case also applies to text.\n  --project selects one repository. --group includes readable subgroups.\n  grep searches for a literal single-line string in UTF-8 files.\n  Default content limits are 1 MiB per file and 20 MiB per run.\n\nLanguage and output\n  Use --lang en or --lang de, or set ITOTADORI_LANG in your environment or .env.\n  Otherwise the terminal locale selects the language. The fallback is English.\n  --format json produces machine-readable results. Diagnostics and statistics go to stderr.\n  See docs/ for configuration, exit codes, deployment evidence and request counts."
+msgstr "Aitsu Itotadori\n\n  itotadori --version\n  itotadori convert-yaml DATEI.yml [WEITERE.yaml ...]\n  itotadori projects [--client KUNDE] [--priority PRIORITÄT] [--developer NAME] [--format table|json]\n  itotadori cache status|clear\n  itotadori doctor [--gitlab-url HTTPS-URL] [--group GRUPPENPFAD] [--project PROJEKT]\n  itotadori scan --file DATEI [OPTIONEN]\n  itotadori scan [--gitlab-url HTTPS-URL] [--group GRUPPENPFAD] [OPTIONEN]\n  itotadori grep --text TEXT [--name MUSTER] [--path VERZEICHNIS] [--ignore-case]\n                [--max-file-bytes N] [--max-total-bytes N] [--format table|json]\n  itotadori find --name MUSTER [--name MUSTER] [--path VERZEICHNIS] [--ignore-case]\n                [--group GRUPPENPFAD] [--project PROJEKT] [--gitlab-url HTTPS-URL] [--format table|json]\n\nDateinamen in den konfigurierten GitLab-Projekten und Branches suchen\n  ./bin/itotadori find --name 'open_sans.*' --name '*.woff2'\n  --name          Dateiname oder Muster mit * und ?. Mehrfach oder mit Komma angeben.\n  --path          Suche auf ein Verzeichnis relativ zur Repository-Wurzel begrenzen.\n  --ignore-case   Groß- und Kleinschreibung für Dateinamen und Verzeichnispfad ignorieren.\n  Die Ausgabe enthält Projekt, tatsächlichen Branch und vollständigen Repository-Pfad.\n\nText in versionierten Dateien der gewählten Gruppe oder Projekte suchen\n  ./bin/itotadori grep --text 'fonts.googleapis.com' --name '*.css,*.scss,*.twig'\n  --text          Wörtliche, einzeilige Zeichenfolge. --ignore-case gilt auch für den Text.\n  --name          Ohne Filter berücksichtigt grep alle Dateinamen.\n  --max-file-bytes und --max-total-bytes begrenzen die angeforderten Dateiinhalte.\n  Standard sind 1048576 Bytes je Datei und 20971520 Bytes je Lauf.\n  --project, --group und --gitlab-url funktionieren wie bei find.\n\nLokale Projektinformationen aus der .env verwenden\n  projects zeigt die konfigurierten Projekte offline und ohne Token an.\n  --client, --priority und --developer filtern projects, scan (GitLab), find und grep.\n  --with-project-info zeigt die Angaben aus dem Projektkatalog im GitLab-Paketscan.\n\nOptionen für beide Scan-Modi\n  --package NAME[,NAME...]   Exakte Paketnamen, auch mehrfach verwendbar.\n                             NAME:BEDINGUNG filtert nach der Lock-Version.\n  --constraint BEDINGUNG     Composer-Bedingung für Pakete ohne eigene Bedingung.\n                             Beispiel: --package drupal/token --constraint '<1.16.0'\n  --env-package-list         ITOTADORI_PACKAGES aus Umgebung oder .env hinzunehmen.\n                             Namen mit Komma oder wie GITLAB_PROJECTS zeilenweise trennen.\n  --format table|json        Tabelle (Standard) oder sortiertes JSON-Array.\n  --with-csv                 Zusätzlich itotadori.csv im aktuellen Verzeichnis schreiben.\n                             Ein neuer Export ersetzt die vorhandene itotadori.csv.\n  --csv-only                 Nur die CSV auf stdout ausgeben. Statistik auf stderr.\n  --only-present             Nur Zeilen mit Treffern zeigen (Standard für JSON).\n  --include-missing          Auch Zeilen ohne Treffer zeigen. Tabellen zeigen diese\n                             standardmäßig nur für Pakete ohne Versionsbedingung.\n\n  GitLab-Scans verwenden standardmäßig HTTP-Kompression (ITOTADORI_HTTP_COMPRESSION).\n  --concurrency N            1 bis 8 gleichzeitige Anfragen im Paketscan (Standard 1).\n  --profile                  Anfragearten, Latenz und Objekt-Wiederverwendung anzeigen.\n  --quiet                    Fortschritt ausblenden, Diagnosen und Statistik ausgeben.\n  --cache / --no-cache       Blob-Cache für diesen GitLab-Scan oder doctor ein-/ausschalten.\n  ITOTADORI_CACHE=true             Cache dauerhaft aktivieren. ITOTADORI_CACHE_DIR wählt das Verzeichnis.\n  itotadori cache status     Speicherort, Anzahl der Lockdateien und belegte Inhaltsbytes.\n  itotadori cache clear      Gespeicherte Lockdateien von Itotadori lokal löschen.\n\n  Ohne Paketauswahl vergleicht Itotadori alle gefundenen Pakete vom Typ drupal-module.\n  n/a bedeutet, dass das Paket in einer lesbaren Lockdatei fehlt.\n\nProfilberichte (GitLab-Scan)\n  --view branches|stages|all   --branches main,release   --stages CI,TEST\n  ITOTADORI_VIEW und ITOTADORI_STAGES setzen Vorgaben.\n  ITOTADORI_BRANCH_FILTER setzt die Vorgabe für --branches über alle Projektprofile.\n  Bei GITLAB_GROUP und leerem GITLAB_PROJECTS liefert ITOTADORI_BUILDERS_FILE\n  die gemeinsamen Stages und Jobs. Projektausnahmen benötigen einen Projektkatalog.\n  itotadori scan --view stages --stages PROD --package drupal/token\n\nOffline im Checkout ausprobieren (--file benötigt weder .env noch Token)\n  ./bin/itotadori scan --file ./tests/fixtures/composer.lock --package drupal/token\n\nGitLab im Checkout einrichten\n  In einem frischen Checkout die persönliche Konfiguration anlegen\n    (umask 077; cp -n .env.example .env)\n  .env neben der README im Editor öffnen und die Felder ausfüllen\n    GITLAB_URL       HTTPS-Basis-URL der GitLab-Instanz\n    GITLAB_TOKEN     Zugriffstoken mit read_api und Leserechten auf die Projekte\n    GITLAB_GROUP     Gruppenpfad, z. B. bereich/team, einschließlich Untergruppen\n    GITLAB_PROJECTS  Pfad zum JSON-Katalog, etwa ./config/projects.json, oder eine\n                     Liste von Projektpfaden bzw. HTTPS-Projekt-URLs der Instanz.\n                     Pro Zeile ein Projekt zwischen gemeinsamen Anführungszeichen\n                     oder mehrere Projekte mit Komma trennen. Kurznamen beziehen\n                     sich auf GITLAB_GROUP.\n\n  Vier JSON-Dateien einzeln in der .env angeben\n    GITLAB_PROJECTS=./config/projects.json\n    ITOTADORI_TEAM_MEMBERS_FILE=./config/team_members.json\n    ITOTADORI_CLIENTS_FILE=./config/clients.json\n    ITOTADORI_BUILDERS_FILE=./config/builders.json\n  Pro Variable hat ein Wert vor dem Befehl Vorrang vor der exportierten Umgebung,\n  diese wiederum vor der .env.\n  Ein leerer Begleitpfad verwendet den Eintrag unter files in projects.json,\n  falls vorhanden. Relative Variablenpfade beginnen im Itotadori-Checkout,\n  relative files-Einträge im Verzeichnis von projects.json.\n  Nur für einen Lauf eine andere Kundendatei verwenden\n    ITOTADORI_CLIENTS_FILE=./config/clients-test.json ./bin/itotadori projects\n\n  Bei leerer Projektliste scannt Itotadori die Gruppe, sonst die ausgewählten Projekte.\n  Nach dem Speichern den Zugang prüfen und die Token-Versionen abfragen\n    ./bin/itotadori doctor\n    ./bin/itotadori doctor --project bereich/team/portal\n    ./bin/itotadori scan --package drupal/token\n    ./bin/itotadori scan --package drupal/token,drupal/admin_toolbar\n    ./bin/itotadori scan --package drupal/token --package drupal/admin_toolbar\n    ./bin/itotadori scan --env-package-list --format json --include-missing\n\n  ITOTADORI_API_MODE=auto versucht gebündelte GraphQL-Abfragen und wechselt bei\n  Inkompatibilität zu REST. graphql und rest erzwingen die jeweilige API.\n  doctor prüft den Zugang und die Abfrage an einem Beispielprojekt.\n  --project wählt für doctor genau ein Projekt per Pfad, HTTPS-URL oder\n  Kurzname in der Gruppe. Es zeigt Branches, Commits und GitLab-Links.\n  Mit ITOTADORI_VERIFY_PROD=true werden der letzte Versuch und der letzte\n  gefundene Erfolg getrennt ausgewiesen.\n  ITOTADORI_BRANCHES legt die Standard-Branches fest. Ein Profil kann die Liste ersetzen.\n  Für jede ausgewählte Stage liest scan die Lockdatei am Commit des letzten\n  erfolgreich abgeschlossenen Jobs auf dem konfigurierten Quellbranch.\n  YAML direkt einlesen: GITLAB_PROJECTS=./config/projects.yml setzen.\n  Dafür genügt Python 3 mit PyYAML oder Ruby mit Psych und JSON.\n  Optional in JSON konvertieren: ./bin/itotadori convert-yaml ./config/*.yml\n  Itotadori startet keine Jobs und greift nicht auf LIVE zu.\n\nGitLab-Scans laden .env automatisch, lokale Scans nur bei --env-package-list.\nUmgebungsvariablen haben Vorrang vor Dateiwerten.\n--group wählt für diesen Aufruf die ganze Gruppe. --gitlab-url setzt die Instanz.\nStatistiken zu Ergebnissen, Datenmenge, Laufzeit und API stehen am Ende auf stderr.\nDatenmengen verwenden dezimale Einheiten (1 MB = 1.000.000 Byte).\n\nSprache: --lang en|de oder ITOTADORI_LANG in Umgebung oder .env."
+
+msgctxt "incomplete"
+msgid "incomplete"
+msgstr "unvollständig"
+
+msgctxt "incomplete_file_content_from_graphql"
+msgid "Incomplete file content from GraphQL"
+msgstr "Unvollständiger Dateiinhalt von GraphQL"
+
+msgctxt "incomplete_lockfile"
+msgid "Incomplete lockfile"
+msgstr "Lockdatei unvollständig"
+
+msgctxt "inherited_from"
+msgid "  Inherited from"
+msgstr "  Übernommen aus"
+
+msgctxt "invalid_branch_or_stage_configuration"
+msgid "Invalid branch or stage configuration."
+msgstr "Ungültige Branch- oder Stage-Konfiguration."
+
+msgctxt "invalid_env_entry_on_line_s"
+msgid "Invalid .env entry on line %s."
+msgstr "Ungültiger Eintrag in .env, Zeile %s."
+
+msgctxt "invalid_gitlab_token"
+msgid "Invalid GITLAB_TOKEN."
+msgstr "Ungültiger GITLAB_TOKEN."
+
+msgctxt "invalid_graphql_response"
+msgid "Invalid GraphQL response"
+msgstr "Ungültige GraphQL-Antwort"
+
+msgctxt "invalid_lockfile"
+msgid "Invalid lockfile"
+msgstr "Lockdatei ungültig"
+
+msgctxt "invalid_or_duplicate_yaml_key"
+msgid "Invalid or duplicate YAML key."
+msgstr "Ungültiger oder doppelter YAML-Schlüssel."
+
+msgctxt "invalid_package_selection"
+msgid "Invalid package list or version constraint. Specify one Composer constraint per package, e.g. 'drupal/token:^1.15'."
+msgstr "Ungültige Paketliste oder Versionsbedingung. Pro Paket eine eindeutige Composer-Bedingung angeben, z. B. 'drupal/token:^1.15'."
+
+msgctxt "itotadori_api_mode_must_be_auto_graphql_or_rest"
+msgid "ITOTADORI_API_MODE must be auto, graphql or rest."
+msgstr "ITOTADORI_API_MODE muss auto, graphql oder rest sein."
+
+msgctxt "invalid_branch_names"
+msgid "ITOTADORI_BRANCHES requires unique nonempty branch names."
+msgstr "ITOTADORI_BRANCHES muss eindeutige, nicht leere Branch-Namen enthalten."
+
+msgctxt "itotadori_cache_dir_requires_an_absolute_path"
+msgid "ITOTADORI_CACHE_DIR requires an absolute path."
+msgstr "ITOTADORI_CACHE_DIR benötigt einen absoluten Pfad."
+
+msgctxt "itotadori_cache_must_be_true_or_false"
+msgid "ITOTADORI_CACHE must be true or false."
+msgstr "ITOTADORI_CACHE muss true oder false sein."
+
+msgctxt "itotadori_file_search_incomplete"
+msgid "itotadori: File search incomplete.\n"
+msgstr "itotadori: Dateisuche unvollständig.\n"
+
+msgctxt "itotadori_http_compression_must_be_true_or_false"
+msgid "ITOTADORI_HTTP_COMPRESSION must be true or false."
+msgstr "ITOTADORI_HTTP_COMPRESSION muss true oder false sein."
+
+msgctxt "itotadori_optional_branches_contains_an_unknown_branch"
+msgid "ITOTADORI_OPTIONAL_BRANCHES contains an unknown branch."
+msgstr "ITOTADORI_OPTIONAL_BRANCHES enthält einen unbekannten Branch."
+
+msgctxt "invalid_prod_environment"
+msgid "ITOTADORI_PROD_ENVIRONMENT must be empty or contain an environment name."
+msgstr "ITOTADORI_PROD_ENVIRONMENT muss leer oder ein Environment-Name sein."
+
+msgctxt "itotadori_prod_job_must_contain_a_job_name"
+msgid "ITOTADORI_PROD_JOB must contain a job name."
+msgstr "ITOTADORI_PROD_JOB muss einen Jobnamen enthalten."
+
+msgctxt "itotadori_scan_incomplete"
+msgid "itotadori: Scan incomplete.\n"
+msgstr "itotadori: Scan unvollständig.\n"
+
+msgctxt "itotadori_verify_prod_must_be_true_or_false"
+msgid "ITOTADORI_VERIFY_PROD must be true or false."
+msgstr "ITOTADORI_VERIFY_PROD muss true oder false sein."
+
+msgctxt "itotadori_yaml_catalog"
+msgid "itotadori: YAML catalog: "
+msgstr "itotadori: YAML-Katalog: "
+
+msgctxt "yaml_path_or_encoding_invalid"
+msgid "itotadori: YAML catalog: Check path, permissions and UTF-8 encoding."
+msgstr "itotadori: YAML-Katalog: Dateipfad, Leserechte und UTF-8-Kodierung prüfen."
+
+msgctxt "yaml_read_failed"
+msgid "itotadori: YAML catalog: Check permissions, UTF-8 encoding and YAML syntax."
+msgstr "itotadori: YAML-Katalog: Leserechte, UTF-8 und YAML-Syntax prüfen."
+
+msgctxt "itotadori_yaml_catalog_invalid_yaml_on_line_s"
+msgid "itotadori: YAML catalog: Invalid YAML on line %s."
+msgstr "itotadori: YAML-Katalog: Ungültiges YAML in Zeile %s."
+
+msgctxt "itotadori_yaml_catalog_s"
+msgid "itotadori: YAML catalog: %s"
+msgstr "itotadori: YAML-Katalog: %s"
+
+msgctxt "job_and_commit_match_the_current_source_branch"
+msgid "Job and commit match the current source branch."
+msgstr "Job und Commit stimmen mit dem aktuellen Quellbranch überein."
+
+msgctxt "job_branch_or_commit_details_are_ambiguous"
+msgid "Job, branch or commit details are ambiguous."
+msgstr "Die Angaben zu Job, Branch oder Commit sind nicht eindeutig."
+
+msgctxt "job_in_latest_pipeline"
+msgid "Job in latest pipeline"
+msgstr "Job der letzten Pipeline"
+
+msgctxt "job_missing"
+msgid "job missing"
+msgstr "Job fehlt"
+
+msgctxt "job_not_confirmed"
+msgid "Job not confirmed"
+msgstr "Job nicht bestätigt"
+
+msgctxt "job_status"
+msgid "  Job status"
+msgstr "  Job-Status"
+
+msgctxt "invalid_json_catalog"
+msgid "JSON catalog: %s: Expected one JSON object with unique keys."
+msgstr "JSON-Katalog: %s: Genau ein JSON-Objekt mit eindeutigen Schlüsseln erwartet."
+
+msgctxt "duplicate_stage_job"
+msgid "JSON catalog: %s: Repeated path to a stage job. Define each stage once and put the names in a single array, e.g. \"job\": [\"deploy-prod\", \"deploy-production\"]."
+msgstr "JSON-Katalog: %s: Der Pfad zum Feld job einer Stage kommt mehrfach vor. Definiere jede Stage einmal und gib alle Namen in einer Liste an, z. B. \"job\": [\"deploy-prod\", \"deploy-production\"]."
+
+msgctxt "last_deployment_attempt"
+msgid "Last deployment attempt"
+msgstr "Letzter Deployment-Versuch"
+
+msgctxt "last_started_job"
+msgid "Last started job"
+msgstr "Letzter gestarteter Job"
+
+msgctxt "last_successful_deployment"
+msgid "Last successful deployment"
+msgstr "Letztes erfolgreiches Deployment"
+
+msgctxt "last_successful_job"
+msgid "Last successful job"
+msgstr "Letzter erfolgreicher Job"
+
+msgctxt "latest_branch_pipeline"
+msgid "latest branch pipeline"
+msgstr "neueste Branch-Pipeline"
+
+msgctxt "limited_to_three_pages_with_up_to_300_project_jobs"
+msgid "limited to three pages with up to 300 project jobs"
+msgstr "begrenzt auf drei Seiten mit bis zu 300 Projektjobs"
+
+msgctxt "line"
+msgid "Line"
+msgstr "Zeile"
+
+msgctxt "line_matches"
+msgid "Line matches"
+msgstr "Zeilentreffer"
+
+msgctxt "loading_project_details_for_s"
+msgid "Loading project details for %s …\n"
+msgstr "Lade Projektdaten für %s …\n"
+
+msgctxt "loading_projects_in_group_s_page_s"
+msgid "Loading projects in group %s (page %s) …\n"
+msgstr "Lade Projekte der Gruppe %s (Seite %s) …\n"
+
+msgctxt "locked_version"
+msgid "Locked version"
+msgstr "Lock-Version"
+
+msgctxt "lockfile"
+msgid "  Lockfile"
+msgstr "  Lockdatei"
+
+msgctxt "lockfile_and_csv_destination_are_identical"
+msgid "Lockfile and CSV destination are identical."
+msgstr "Lockdatei und CSV-Ziel sind identisch."
+
+msgctxt "lockfile_missing"
+msgid "Lockfile missing"
+msgstr "Lockdatei fehlt"
+
+msgctxt "lockfiles_s"
+msgid " | Lockfiles %s"
+msgstr " | Lockdateien %s"
+
+msgctxt "manual_job_is_waiting_to_start"
+msgid "Manual job is waiting to start."
+msgstr "Der manuelle Job wartet auf den Start."
+
+msgctxt "match"
+msgid " [match]"
+msgstr " [Treffer]"
+
+msgctxt "max_parallel_1"
+msgid " | Max. parallel %d"
+msgstr " | Max. parallel %d"
+
+msgctxt "missing"
+msgid " missing)"
+msgstr " fehlt)"
+
+msgctxt "missing_gitlab_token_set_it_in_s_or_the_environment"
+msgid "Missing GITLAB_TOKEN. Set it in %s or the environment."
+msgstr "GITLAB_TOKEN fehlt. In %s oder in der Umgebung setzen."
+
+msgctxt "missing_gitlab_url"
+msgid "Missing GitLab URL. Set GITLAB_URL in %s or use --gitlab-url."
+msgstr "GitLab-URL fehlt. GITLAB_URL in %s setzen oder --gitlab-url angeben."
+
+msgctxt "missing_measurements_d"
+msgid " | Missing measurements %d"
+msgstr " | Fehlende Messwerte %d"
+
+msgctxt "missing_or_unreadable_yaml_file_s"
+msgid "Missing or unreadable YAML file: %s"
+msgstr "YAML-Datei fehlt oder ist nicht lesbar: %s"
+
+msgctxt "missing_value_for_s"
+msgid "Missing value for %s."
+msgstr "Wert für %s fehlt."
+
+msgctxt "missing_value_for_text"
+msgid "Missing value for --text."
+msgstr "Wert für --text fehlt."
+
+msgctxt "invalid_filename_pattern"
+msgid "--name requires nonempty filenames or patterns without directory paths."
+msgstr "--name benötigt nicht leere Dateinamen oder Muster ohne Verzeichnispfad."
+
+msgctxt "network_error"
+msgid "network error"
+msgstr "Netzwerkfehler"
+
+msgctxt "network_or_transfer_error_curl_s"
+msgid "Network or transfer error (curl %s)"
+msgstr "Netzwerk- oder Übertragungsfehler (curl %s)"
+
+msgctxt "no_deployment"
+msgid "no deployment"
+msgstr "kein Deployment"
+
+msgctxt "no_deployment_found_for_this_environment"
+msgid "No deployment found for this environment."
+msgstr "Kein Deployment für dieses Environment gefunden."
+
+msgctxt "no_matches_for_s_lockfiles_evaluated_d"
+msgid "No matches for %s. Lockfiles evaluated: %d.\n"
+msgstr "Keine Treffer für %s. Ausgewertete Lockdateien: %d.\n"
+
+msgctxt "no_pipeline"
+msgid "no pipeline"
+msgstr "keine Pipeline"
+
+msgctxt "no_readable_composer_lock"
+msgid "no readable composer.lock"
+msgstr "keine lesbare composer.lock"
+
+msgctxt "no_visible_pipeline_for_the_source_branch"
+msgid "No visible pipeline for the source branch."
+msgstr "Keine sichtbare Pipeline für den Quellbranch."
+
+msgctxt "none_found"
+msgid "none found"
+msgstr "keiner gefunden"
+
+msgctxt "not_checked"
+msgid "not checked"
+msgstr "nicht geprüft"
+
+msgctxt "presence_options_conflict"
+msgid "--only-present and --include-missing are mutually exclusive."
+msgstr "--only-present und --include-missing schließen sich aus."
+
+msgctxt "outside_range"
+msgid " [outside range]"
+msgstr " [außerhalb]"
+
+msgctxt "outside_range_detail"
+msgid " | Outside range {}"
+msgstr " | Außerhalb {}"
+
+msgctxt "package"
+msgid "Package"
+msgstr "Paket"
+
+msgctxt "package_present_n_a_unknown"
+msgid "Package {} | Present {} | n/a {} | Unknown {}"
+msgstr "Paket {} | Vorhanden {} | n/a {} | Unbekannt {}"
+
+msgctxt "packages_of_type_drupal_module"
+msgid "packages of type drupal-module"
+msgstr "Pakete vom Typ drupal-module"
+
+msgctxt "path_requires_a_repository_relative_directory"
+msgid "--path requires a repository-relative directory."
+msgstr "--path benötigt ein relatives Repository-Verzeichnis."
+
+msgctxt "payload_download_s_upload_s_total_s"
+msgid "Payload | Download %s | Upload %s | Total %s"
+msgstr "Nutzdaten | Download %s | Upload %s | Gesamt %s"
+
+msgctxt "pending"
+msgid "pending"
+msgstr "wartet"
+
+msgctxt "per_project_s"
+msgid " | Per project %s"
+msgstr " | Pro Projekt %s"
+
+msgctxt "per_request_3f_s_maximum_3f_s"
+msgid " | Per request %.3f s | Maximum %.3f s"
+msgstr " | Pro Anfrage %.3f s | Maximum %.3f s"
+
+msgctxt "priority"
+msgid "Priority"
+msgstr "Priorität"
+
+msgctxt "prod_history"
+msgid "PROD history"
+msgstr "PROD-Historie"
+
+msgctxt "project"
+msgid "Project"
+msgstr "Projekt"
+
+msgctxt "gitlab_project_required"
+msgid "Project filters and --with-project-info require a GitLab project."
+msgstr "Projektfilter und --with-project-info setzen beim Paketscan ein GitLab-Projekt voraus."
+
+msgctxt "project_name"
+msgid "Project name"
+msgstr "Projektname"
+
+msgctxt "project_officer"
+msgid "Project officer"
+msgstr "Referent"
+
+msgctxt "project_selects_one_project_for_doctor_find_or_grep"
+msgid "--project selects one project for doctor, find or grep."
+msgstr "--project wählt für doctor, find oder grep genau ein Projekt."
+
+msgctxt "projects_supports_format_client_priority_and_developer"
+msgid "projects supports --format, --client, --priority and --developer."
+msgstr "projects unterstützt --format, --client, --priority und --developer."
+
+msgctxt "projects_total_complete_incomplete"
+msgid "Projects | Total {} | Complete {} | Incomplete {}"
+msgstr "Projekte | Gesamt {} | Vollständig {} | Unvollständig {}"
+
+msgctxt "read_error"
+msgid "Read error"
+msgstr "Lesefehler"
+
+msgctxt "yaml_parser_required"
+msgid "Reading YAML requires Ruby with Psych or Python 3 with PyYAML. jq reads JSON catalogs directly."
+msgstr "Zum Lesen von YAML wird Ruby mit Psych oder Python 3 mit PyYAML benötigt. JSON-Kataloge liest jq direkt."
+
+msgctxt "recommended_api_mode_auto_rest_for_history"
+msgid "Recommended API mode         auto (REST for history)\n"
+msgstr "Empfohlener API-Modus        auto (REST für die Historie)\n"
+
+msgctxt "recommended_api_mode_graphql"
+msgid "Recommended API mode         graphql\n"
+msgstr "Empfohlener API-Modus        graphql\n"
+
+msgctxt "recommended_api_mode_rest"
+msgid "Recommended API mode         rest\n"
+msgstr "Empfohlener API-Modus        rest\n"
+
+msgctxt "remaining_budget_s_b"
+msgid "Remaining budget %s B"
+msgstr "Restbudget %s B"
+
+msgctxt "requests"
+msgid "Requests"
+msgstr "Anfragen"
+
+msgctxt "requests_per_project_2f"
+msgid " | Requests per project %.2f"
+msgstr " | Anfragen pro Projekt %.2f"
+
+msgctxt "rest_api_and_authentication_error_http_s"
+msgid "REST API and authentication  Error (HTTP %s)\n"
+msgstr "REST-API und Anmeldung       Fehler (HTTP %s)\n"
+
+msgctxt "rest_auth_network_error"
+msgid "REST API and authentication  Network or transfer error (curl %s)\n"
+msgstr "REST-API und Anmeldung       Netzwerk- oder Übertragungsfehler (curl %s)\n"
+
+msgctxt "rest_api_and_authentication_ok"
+msgid "REST API and authentication  OK\n"
+msgstr "REST-API und Anmeldung       OK\n"
+
+msgctxt "results_combinations_checked_matches_rows_shown"
+msgid "Results | Combinations checked {} | Matches {} | Rows shown {}"
+msgstr "Ergebnisse | Geprüfte Kombinationen {} | Treffer {} | Ausgegebene Zeilen {}"
+
+msgctxt "retrieval_failed"
+msgid "Retrieval failed"
+msgstr "Abruf fehlgeschlagen"
+
+msgctxt "run_canceled"
+msgid "Run canceled."
+msgstr "Der Lauf wurde abgebrochen."
+
+msgctxt "run_in_progress"
+msgid "Run in progress."
+msgstr "Der Lauf ist noch nicht abgeschlossen."
+
+msgctxt "run_skipped"
+msgid "Run skipped."
+msgstr "Der Lauf wurde übersprungen."
+
+msgctxt "run_waiting_for_execution"
+msgid "Run waiting for execution."
+msgstr "Der Lauf wartet auf die Ausführung."
+
+msgctxt "running"
+msgid "running"
+msgstr "läuft"
+
+msgctxt "s_access_denied_http_s"
+msgid "%s: Access denied (HTTP %s)."
+msgstr "%s: Zugriff verweigert (HTTP %s)."
+
+msgctxt "s_access_denied_or_invalid_graphql_project_list"
+msgid "%s: Access denied or invalid GraphQL project list."
+msgstr "%s: Kein Zugriff auf die Gruppe oder ungültige GraphQL-Projektliste."
+
+msgctxt "s_branch_s_is_missing"
+msgid "%s: Branch %s is missing."
+msgstr "%s: Branch %s fehlt."
+
+msgctxt "invalid_project_metadata"
+msgid "%s: Check project paths, field names and types for uniqueness and validity."
+msgstr "%s: Eindeutige Projektpfade, Feldnamen und Datentypen prüfen."
+
+msgctxt "lock_retrieval_denied"
+msgid "%s: composer.lock exists but cannot be retrieved (HTTP 404)."
+msgstr "%s: composer.lock ist vorhanden, aber nicht abrufbar (HTTP 404)."
+
+msgctxt "s_content_does_not_match_size_or_blob_id"
+msgid "%s: Content does not match size or blob ID."
+msgstr "%s: Dateiinhalt passt nicht zu Größe oder Blob-ID."
+
+msgctxt "s_content_does_not_match_the_git_blob_id"
+msgid "%s: Content does not match the Git blob ID."
+msgstr "%s: Dateiinhalt passt nicht zur Git-Blob-ID."
+
+msgctxt "s_could_not_search_the_complete_text"
+msgid "%s: Could not search the complete text."
+msgstr "%s: Text konnte nicht vollständig durchsucht werden."
+
+msgctxt "s_directory_s_exists_but_cannot_be_retrieved_http_404"
+msgid "%s: Directory %s exists but cannot be retrieved (HTTP 404)."
+msgstr "%s: Verzeichnis %s ist vorhanden, aber nicht abrufbar (HTTP 404)."
+
+msgctxt "s_does_not_support_s"
+msgid "%s does not support %s."
+msgstr "%s unterstützt %s nicht."
+
+msgctxt "s_empty_repository"
+msgid "%s: Empty repository.\n"
+msgstr "%s: Leeres Repository.\n"
+
+msgctxt "s_empty_repository_composer_lock_missing"
+msgid "%s: Empty repository, composer.lock missing.\n"
+msgstr "%s: Leeres Repository, composer.lock fehlt.\n"
+
+msgctxt "s_expected_a_readable_regular_file"
+msgid "%s: Expected a readable regular file."
+msgstr "%s: Kein Lesezugriff auf eine reguläre Datei."
+
+msgctxt "s_file_tree"
+msgid "%s (file tree)"
+msgstr "%s (Dateibaum)"
+
+msgctxt "missing_branch_commit_ids"
+msgid "%s: GitLab did not return valid commit IDs for all branches."
+msgstr "%s: GraphQL hat nicht für alle Branches eine gültige Commit-ID geliefert."
+
+msgctxt "graphql_blob_fallback"
+msgid "%s: GitLab does not support blob ID queries. Reading lockfiles directly.\n"
+msgstr "%s: GitLab unterstützt die Blob-ID-Abfrage nicht. Lese Lockdateien direkt.\n"
+
+msgctxt "s_gitlab_error_http_s"
+msgid "%s: GitLab error (HTTP %s)."
+msgstr "%s: GitLab-Fehler (HTTP %s)."
+
+msgctxt "s_gitlab_project_not_found_or_access_denied"
+msgid "%s: GitLab project not found or access denied."
+msgstr "%s: GitLab-Projekt nicht gefunden oder kein Lesezugriff."
+
+msgctxt "rest_blob_fallback"
+msgid "%s: GitLab returned no blob ID via HEAD. Reading lockfiles directly.\n"
+msgstr "%s: GitLab liefert keine Blob-ID per HEAD. Lese Lockdateien direkt.\n"
+
+msgctxt "s_graphql_does_not_support_history_switching_to_rest"
+msgid "%s: GraphQL does not support history. Switching to REST.\n"
+msgstr "%s: GraphQL unterstützt die Historie nicht. Wechsel zu REST.\n"
+
+msgctxt "graphql_prod_unavailable"
+msgid "%s: GraphQL does not support production verification. Reading branches only."
+msgstr "%s: GraphQL unterstützt die PROD-Abfrage nicht. Lese nur die Branches."
+
+msgctxt "s_incomplete_graphql_branch_list"
+msgid "%s: Incomplete GraphQL branch list."
+msgstr "%s: Unvollständige GraphQL-Branch-Liste."
+
+msgctxt "s_incomplete_or_unreadable_file_content"
+msgid "%s: Incomplete or unreadable file content."
+msgstr "%s: Dateiinhalt unvollständig oder nicht lesbar."
+
+msgctxt "s_inconsistent_graphql_branch_list"
+msgid "%s: Inconsistent GraphQL branch list."
+msgstr "%s: Widersprüchliche GraphQL-Branch-Liste."
+
+msgctxt "s_invalid_blob_id_for_an_empty_file"
+msgid "%s: Invalid blob ID for an empty file."
+msgstr "%s: Ungültige Blob-ID für eine leere Datei."
+
+msgctxt "s_invalid_branch_count"
+msgid "%s: Invalid branch count."
+msgstr "%s: Ungültige Branch-Anzahl."
+
+msgctxt "s_invalid_data"
+msgid "%s: Invalid data."
+msgstr "%s: Ungültige Daten."
+
+msgctxt "s_invalid_graphql_lockfile_data"
+msgid "%s: Invalid GraphQL lockfile data."
+msgstr "%s: Ungültige GraphQL-Lockdaten."
+
+msgctxt "s_invalid_job_data"
+msgid "%s: Invalid job data."
+msgstr "%s: Ungültige Job-Daten."
+
+msgctxt "s_invalid_json_in_project_details"
+msgid "%s: Invalid JSON in project details."
+msgstr "%s: Ungültiges JSON in den Projektdaten."
+
+msgctxt "s_invalid_json_or_branch_list"
+msgid "%s: Invalid JSON or branch list."
+msgstr "%s: Ungültiges JSON oder ungültige Branch-Liste."
+
+msgctxt "s_invalid_json_or_composer_lockfile_structure"
+msgid "%s: Invalid JSON or Composer lockfile structure."
+msgstr "%s: Ungültiges JSON oder ungültige Composer-Lockstruktur."
+
+msgctxt "s_invalid_json_or_repository_tree"
+msgid "%s: Invalid JSON or repository tree."
+msgstr "%s: Ungültiges JSON oder ungültiger Repository-Baum."
+
+msgctxt "s_invalid_next_branch_page"
+msgid "%s: Invalid next branch page."
+msgstr "%s: Ungültiger Verweis auf die nächste Branch-Seite."
+
+msgctxt "s_invalid_next_job_page"
+msgid "%s: Invalid next job page."
+msgstr "%s: Ungültiger Verweis auf die nächste Job-Seite."
+
+msgctxt "s_invalid_next_page"
+msgid "%s: Invalid next page."
+msgstr "%s: Ungültiger Verweis auf die nächste Ergebnisseite."
+
+msgctxt "s_invalid_or_incomplete_tree_page"
+msgid "%s: Invalid or incomplete tree page."
+msgstr "%s: Ungültige oder unvollständige Dateibaum-Seite."
+
+msgctxt "s_invalid_project_entry"
+msgid "%s: Invalid project entry."
+msgstr "%s: Ungültiger Projekteintrag."
+
+msgctxt "s_invalid_tree_pagination"
+msgid "%s: Invalid tree pagination."
+msgstr "%s: Ungültige Dateibaum-Pagination."
+
+msgctxt "s_is_a_scan_option"
+msgid "%s is a scan option."
+msgstr "%s ist für scan vorgesehen."
+
+msgctxt "s_is_for_find_and_grep_only"
+msgid "%s is for find and grep only."
+msgstr "%s ist nur für find und grep vorgesehen."
+
+msgctxt "s_is_for_gitlab_package_scans"
+msgid "%s is for GitLab package scans."
+msgstr "%s ist für den GitLab-Paketscan vorgesehen."
+
+msgctxt "s_is_for_grep_only"
+msgid "%s is for grep only."
+msgstr "%s ist nur für grep vorgesehen."
+
+msgctxt "s_is_for_projects_scan_find_and_grep"
+msgid "%s is for projects, scan, find and grep."
+msgstr "%s ist für projects, scan, find und grep vorgesehen."
+
+msgctxt "s_lockfile_missing"
+msgid "%s: Lockfile missing."
+msgstr "%s: Lockdatei fehlt."
+
+msgctxt "s_lockfiles_d_content_d_b"
+msgid "%s | Lockfiles %d | Content %d B\n"
+msgstr "%s | Lockdateien %d | Inhalt %d B\n"
+
+msgctxt "s_lockfiles_removed_d"
+msgid "%s | Lockfiles removed %d\n"
+msgstr "%s | Lockdateien entfernt %d\n"
+
+msgctxt "s_missing_or_invalid_blob_id_or_file_size"
+msgid "%s: Missing or invalid blob ID or file size."
+msgstr "%s: Blob-ID oder Dateigröße fehlt oder ist ungültig."
+
+msgctxt "s_missing_project_id_for_rest"
+msgid "%s: Missing project ID for REST."
+msgstr "%s: Projekt-ID für REST fehlt."
+
+msgctxt "s_network_or_transfer_error_curl_s"
+msgid "%s: Network or transfer error (curl %s)."
+msgstr "%s: Netzwerk- oder Übertragungsfehler (curl %s)."
+
+msgctxt "s_no_composer_lock_at_repository_root"
+msgid "%s: No composer.lock at repository root.\n"
+msgstr "%s: composer.lock fehlt im Repository-Stamm.\n"
+
+msgctxt "s_not_found_or_access_denied_http_404"
+msgid "%s: Not found or access denied (HTTP 404)."
+msgstr "%s: Nicht gefunden oder kein Zugriff (HTTP 404)."
+
+msgctxt "s_page_s"
+msgid "%s, page %s"
+msgstr "%s, Seite %s"
+
+msgctxt "s_page_s_invalid_json_or_project_list"
+msgid "%s, page %s: Invalid JSON or project list."
+msgstr "%s, Seite %s: Ungültiges JSON oder ungültige Projektliste."
+
+msgctxt "s_page_s_invalid_next_page"
+msgid "%s, page %s: Invalid next page."
+msgstr "%s, Seite %s: Ungültiger Verweis auf die nächste Ergebnisseite."
+
+msgctxt "s_prod_history"
+msgid "%s (PROD history)"
+msgstr "%s (PROD-Historie)"
+
+msgctxt "s_production_verification_failed_or_incomplete_data_s"
+msgid "%s: Production verification failed or incomplete data (%s)."
+msgstr "%s: PROD-Prüfung fehlgeschlagen oder unvollständige Daten (%s)."
+
+msgctxt "s_repeated_graphql_page_cursor"
+msgid "%s: Repeated GraphQL page cursor."
+msgstr "%s: GraphQL-Seitencursor wiederholt sich."
+
+msgctxt "s_repeated_page_cursor"
+msgid "%s: Repeated page cursor."
+msgstr "%s: Wiederholter Seitencursor."
+
+msgctxt "s_repeated_tree_cursor"
+msgid "%s: Repeated tree cursor."
+msgstr "%s: Wiederholter Dateibaum-Cursor."
+
+msgctxt "s_repeated_tree_page"
+msgid "%s: Repeated tree page."
+msgstr "%s: Wiederholte Dateibaum-Seite."
+
+msgctxt "s_repository_or_branch"
+msgid "%s (repository or branch)"
+msgstr "%s (Repository oder Branch)"
+
+msgctxt "s_requires_a_nonempty_filter"
+msgid "%s requires a nonempty filter."
+msgstr "%s benötigt einen nicht leeren Filterwert."
+
+msgctxt "s_s_cannot_read_commit_id"
+msgid "%s (%s): Cannot read commit ID."
+msgstr "%s (%s): Commit-ID nicht lesbar."
+
+msgctxt "s_s_graphql_could_not_read_the_complete_lockfile"
+msgid "%s (%s): GraphQL could not read the complete lockfile."
+msgstr "%s (%s): GraphQL konnte die Lockdatei nicht vollständig lesen."
+
+msgctxt "s_s_invalid_file_metadata"
+msgid "%s (%s): Invalid file metadata."
+msgstr "%s (%s): Ungültige Datei-Metadaten."
+
+msgctxt "s_s_invalid_json_or_composer_lockfile_structure"
+msgid "%s (%s): Invalid JSON or Composer lockfile structure."
+msgstr "%s (%s): Ungültiges JSON oder ungültige Composer-Lockstruktur."
+
+msgctxt "s_s_no_composer_lock_at_repository_root"
+msgid "%s (%s): No composer.lock at repository root.\n"
+msgstr "%s (%s): composer.lock fehlt im Repository-Stamm.\n"
+
+msgctxt "s_s_reading_file_contents_over_rest"
+msgid "%s: %s. Reading file contents over REST.\n"
+msgstr "%s: %s. Lese Dateiinhalte über REST.\n"
+
+msgctxt "s_s_switching_to_rest"
+msgid "%s: %s. Switching to REST.\n"
+msgstr "%s: %s. Wechsel zu REST.\n"
+
+msgctxt "s_skipped_s_b_s"
+msgid "%s: Skipped (%s B, %s)."
+msgstr "%s: Übersprungen (%s B, %s)."
+
+msgctxt "s_skipping_binary_or_non_utf_8_file"
+msgid "%s: Skipping binary or non-UTF-8 file.\n"
+msgstr "%s: Binärdatei oder kein UTF-8-Text, übersprungen.\n"
+
+msgctxt "stage_alias"
+msgid "same as {stage}"
+msgstr "wie {stage}"
+
+msgctxt "set_gitlab_group_or_gitlab_projects_in_s_or_use_group"
+msgid "Set GITLAB_GROUP or GITLAB_PROJECTS in %s or use --group."
+msgstr "GITLAB_GROUP oder GITLAB_PROJECTS in %s setzen oder --group angeben."
+
+msgctxt "set_gitlab_group_or_gitlab_projects_to_test_a_project"
+msgid "Set GITLAB_GROUP or GITLAB_PROJECTS to test a project.\n"
+msgstr "Für den Projekttest GITLAB_GROUP oder GITLAB_PROJECTS setzen.\n"
+
+msgctxt "skipped"
+msgid "skipped"
+msgstr "übersprungen"
+
+msgctxt "source"
+msgid "Source"
+msgstr "Quelle"
+
+msgctxt "source_branch"
+msgid "Source branch"
+msgstr "Quellbranch"
+
+msgctxt "source_branch_missing"
+msgid "source branch missing"
+msgstr "Quellbranch fehlt"
+
+msgctxt "specify_a_yml_or_yaml_file_s"
+msgid "Specify a .yml or .yaml file: %s"
+msgstr "Eine .yml- oder .yaml-Datei angeben: %s"
+
+msgctxt "specify_constraint_once_with_a_single_line_expression"
+msgid "Specify --constraint once with a single-line expression."
+msgstr "--constraint einmal mit einer einzeiligen Bedingung angeben."
+
+msgctxt "specify_file_only_once"
+msgid "Specify --file only once."
+msgstr "--file nur einmal angeben."
+
+msgctxt "specify_path_once"
+msgid "Specify --path once."
+msgstr "--path nur einmal angeben."
+
+msgctxt "specify_text_once"
+msgid "Specify --text once."
+msgstr "--text nur einmal angeben."
+
+msgctxt "specify_the_project_key_as_client_project"
+msgid "Specify the project key as Client (Project)."
+msgstr "Projektschlüssel als Kunde (Projekt) angeben."
+
+msgctxt "started"
+msgid "  Started"
+msgstr "  Gestartet"
+
+msgctxt "substitutes"
+msgid "Substitutes"
+msgstr "Vertretung"
+
+msgctxt "summary"
+msgid "\nSummary\n"
+msgstr "\nZusammenfassung\n"
+
+msgctxt "summary_s_d"
+msgid "\nSummary\n%s %d\n"
+msgstr "\nZusammenfassung\n%s %d\n"
+
+msgctxt "tag_instead_of_branch"
+msgid "tag instead of branch"
+msgstr "Tag statt Branch"
+
+msgctxt "tags_anchors_and_aliases_are_not_supported"
+msgid "Tags, anchors and aliases are not supported."
+msgstr "Tags, Anker und Aliase sind nicht vorgesehen."
+
+msgctxt "tags_and_anchors_are_not_supported"
+msgid "Tags and anchors are not supported."
+msgstr "Tags und Anker sind nicht vorgesehen."
+
+msgctxt "team_lead"
+msgid "Team lead"
+msgstr "Teamleitung"
+
+msgctxt "the_api_returned_no_usable_evidence"
+msgid "The API returned no usable evidence."
+msgstr "Die API lieferte keinen verwertbaren Nachweis."
+
+msgctxt "commit_mismatch"
+msgid "The checked commit differs from the current branch head."
+msgstr "Der geprüfte Commit weicht vom aktuellen Branch-Stand ab."
+
+msgctxt "the_configured_environment_is_not_visible"
+msgid "The configured environment is not visible."
+msgstr "Das konfigurierte Environment ist nicht sichtbar."
+
+msgctxt "the_configured_job_is_missing_from_this_run"
+msgid "The configured job is missing from this run."
+msgstr "Der konfigurierte Job fehlt im geprüften Lauf."
+
+msgctxt "the_configured_source_branch_is_missing"
+msgid "The configured source branch is missing."
+msgstr "Der konfigurierte Quellbranch fehlt."
+
+msgctxt "the_job_or_deployment_failed"
+msgid "The job or deployment failed."
+msgstr "Der Job oder das Deployment ist fehlgeschlagen."
+
+msgctxt "contradictory_success"
+msgid "The last successful job conflicts with the evidence for the current commit."
+msgstr "Der letzte gefundene Erfolg widerspricht dem Nachweis für den aktuellen Commit."
+
+msgctxt "ambiguous_prod_jobs"
+msgid "The pipeline contains multiple configured production jobs. Select one job in the builder catalog for this project."
+msgstr "Mehrere konfigurierte PROD-Jobs sind in der Pipeline vorhanden. Für dieses Projekt einen einzelnen Job in builders.yml wählen."
+
+msgctxt "reserved_prod_column"
+msgid "The PROD column is reserved when ITOTADORI_VERIFY_PROD=true."
+msgstr "Bei ITOTADORI_VERIFY_PROD=true ist die Spalte PROD bereits für die Deployment-Prüfung reserviert."
+
+msgctxt "the_run_belongs_to_another_branch"
+msgid "The run belongs to another branch."
+msgstr "Der Lauf gehört zu einem anderen Branch."
+
+msgctxt "the_run_belongs_to_another_environment"
+msgid "The run belongs to another environment."
+msgstr "Der Lauf gehört zu einem anderen Environment."
+
+msgctxt "the_run_was_created_for_a_tag"
+msgid "The run was created for a tag."
+msgstr "Der Lauf wurde für ein Tag angelegt."
+
+msgctxt "the_source_branch_has_no_lockfile"
+msgid "The source branch has no lockfile."
+msgstr "Im Quellbranch fehlt die Lockdatei."
+
+msgctxt "the_source_of_deployment_evidence_is_unreadable"
+msgid "The source of deployment evidence is unreadable."
+msgstr "Die Quelle für den Deployment-Nachweis ist nicht lesbar."
+
+msgctxt "token_instance_mismatch"
+msgid "The token in .env belongs to another GitLab URL. Set GITLAB_TOKEN for this instance in the environment."
+msgstr "Der Token in .env gehört zu einer anderen GitLab-URL. GITLAB_TOKEN für diese Instanz in der Umgebung setzen."
+
+msgctxt "unsupported_prod_query"
+msgid "This instance does not support the GraphQL production query."
+msgstr "Die Instanz unterstützt die PROD-Abfrage über GraphQL nicht."
+
+msgctxt "transfer_and_timing"
+msgid "\nTransfer and timing\n"
+msgstr "\nDatenabruf und Laufzeit\n"
+
+msgctxt "unavailable"
+msgid "unavailable"
+msgstr "nicht prüfbar"
+
+msgctxt "unavailable_detail"
+msgid " [unavailable]"
+msgstr " [nicht prüfbar]"
+
+msgctxt "unclosed_quote_in_env_on_line_s"
+msgid "Unclosed quote in .env on line %s."
+msgstr "Offenes Anführungszeichen in .env, Zeile %s."
+
+msgctxt "unconfirmed"
+msgid "unconfirmed"
+msgstr "nicht bestätigt"
+
+msgctxt "unknown"
+msgid "unknown"
+msgstr "unbekannt"
+
+msgctxt "unknown_configuration_field"
+msgid "Unknown configuration field."
+msgstr "Unbekanntes Konfigurationsfeld."
+
+msgctxt "unknown_detail"
+msgid " | Unknown {}"
+msgstr " | Unbekannt {}"
+
+msgctxt "unknown_option_s"
+msgid "Unknown option: %s"
+msgstr "Unbekannte Option: %s"
+
+msgctxt "unknown_person_id_in_team_members"
+msgid "Unknown person ID in team_members."
+msgstr "Unbekannte Personen-ID in team_members."
+
+msgctxt "unknown_project_key_in_a_companion_file"
+msgid "Unknown project key in a companion file."
+msgstr "Unbekannter Projektschlüssel in einer Begleitdatei."
+
+msgctxt "unsuccessful"
+msgid "unsuccessful"
+msgstr "nicht erfolgreich"
+
+msgctxt "usage_itotadori_cache_status_clear"
+msgid "Usage: itotadori cache status|clear"
+msgstr "Aufruf: itotadori cache status|clear"
+
+msgctxt "usage_itotadori_convert_yaml_file_yml_more_yaml"
+msgid "Usage: itotadori convert-yaml FILE.yml [MORE.yaml ...]"
+msgstr "Aufruf: itotadori convert-yaml DATEI.yml [WEITERE.yaml ...]"
+
+msgctxt "verification"
+msgid "Verification"
+msgstr "Prüfung"
+
+msgctxt "verification_error"
+msgid "verification error"
+msgstr "Prüffehler"
+
+msgctxt "version_filter_matches"
+msgid "Version filter {} ({}) | Matches {}"
+msgstr "Versionsfilter {} ({}) | Treffer {}"
+
+msgctxt "with_csv_and_csv_only_are_mutually_exclusive"
+msgid "--with-csv and --csv-only are mutually exclusive."
+msgstr "--with-csv und --csv-only schließen sich aus."
+
+msgctxt "yaml_catalog_could_not_read_s"
+msgid "YAML catalog: Could not read %s."
+msgstr "YAML-Katalog: %s konnte nicht gelesen werden."
+
+msgctxt "project_catalog"
+msgid "Project catalog"
+msgstr "Projektkatalog"
+
+msgctxt "invalid_profile"
+msgid "Invalid scan profile, branch list or stage definition."
+msgstr "Ungültiges Scanprofil, ungültige Branchliste oder Stage-Definition."
+
+msgctxt "invalid_view"
+msgid "Use --view branches, stages or all with matching filters."
+msgstr "--view branches, stages oder all mit passenden Filtern angeben."
+
+msgctxt "views_require_gitlab"
+msgid "Branch and stage views require a GitLab scan."
+msgstr "Branch- und Stage-Ansichten benötigen einen GitLab-Scan."
+
+msgctxt "view_kind"
+msgid "Type"
+msgstr "Typ"
+
+msgctxt "view_name"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "last_attempt"
+msgid "Last job status"
+msgstr "Letzter Jobstatus"
+
+msgctxt "stage_not_configured"
+msgid "{} not configured | Projects {}"
+msgstr "{} nicht konfiguriert | Projekte {}"
+
+msgctxt "view_totals"
+msgid "Matches {} | Rows {}"
+msgstr "Treffer {} | Zeilen {}"
+
+msgctxt "invalid_whitespace"
+msgid "string with surrounding whitespace or control characters"
+msgstr "Zeichenkette mit äußeren Leerzeichen oder Steuerzeichen"
+
+msgctxt "known_project_key"
+msgid "project key defined in the catalog"
+msgstr "im Projektkatalog definierter Projektschlüssel"
+
+msgctxt "unknown_project_key"
+msgid "unknown project key"
+msgstr "unbekannter Projektschlüssel"
+
+msgctxt "empty_string"
+msgid "empty string"
+msgstr "leere Zeichenkette"
+
+msgctxt "invalid_stage_definition"
+msgid "Invalid stage definition."
+msgstr "Ungültige Stage-Definition."
+
+msgctxt "invalid_builders_configuration"
+msgid "Invalid builders configuration."
+msgstr "Ungültige Builders-Konfiguration."
+
+msgctxt "diagnostic_file"
+msgid "File:"
+msgstr "Datei:"
+
+msgctxt "diagnostic_path"
+msgid "Path:"
+msgstr "Pfad:"
+
+msgctxt "diagnostic_expected"
+msgid "Expected:"
+msgstr "Erwartet:"
+
+msgctxt "diagnostic_received"
+msgid "Received:"
+msgstr "Erhalten:"
+
+msgctxt "shared_source_branch_hint"
+msgid "Several deployment stages can share a source branch. A stage can use a branch with a different name."
+msgstr "Mehrere Deployment-Stages können denselben Quellbranch verwenden. Eine Stage kann einen anders benannten Branch verwenden."
+
+msgctxt "nonempty_text"
+msgid "non-empty string"
+msgstr "nicht leere Zeichenkette"
+
+msgctxt "unique_branch_names"
+msgid "unique branch names"
+msgstr "eindeutige Branchnamen"
+
+msgctxt "duplicate_branch_name"
+msgid "duplicate branch name"
+msgstr "doppelter Branchname"
+
+msgctxt "missing_field"
+msgid "missing"
+msgstr "fehlt"
+
+msgctxt "defined_profile"
+msgid "existing profile name"
+msgstr "Name eines vorhandenen Profils"
+
+msgctxt "unknown_profile"
+msgid "unknown profile"
+msgstr "unbekanntes Profil"
+
+msgctxt "type_object"
+msgid "object"
+msgstr "Objekt"
+
+msgctxt "type_array"
+msgid "array"
+msgstr "Liste"
+
+msgctxt "type_number"
+msgid "number"
+msgstr "Zahl"
+
+msgctxt "type_string"
+msgid "string"
+msgstr "Zeichenkette"
+
+msgctxt "type_boolean"
+msgid "boolean"
+msgstr "boolescher Wert"
+
+msgctxt "request_outcomes"
+msgid "Request attempts | Started %d | Completed %d | Interrupted %d | Failed %d | Retried %d\n"
+msgstr "Anfrageversuche | Gestartet %d | Abgeschlossen %d | Unterbrochen %d | Fehlgeschlagen %d | Wiederholt %d\n"
+
+msgctxt "request_time_breakdown"
+msgid "Time | API active %.3f s | Outside API %.3f s | Cumulative curl %.3f s\n"
+msgstr "Zeit | API aktiv %.3f s | Außerhalb der API %.3f s | curl kumuliert %.3f s\n"
+
+msgctxt "request_percentiles"
+msgid "Request durations | Median %.3f s | P95 %.3f s\n"
+msgstr "Anfragedauer | Median %.3f s | P95 %.3f s\n"
+
+msgctxt "request_operation"
+msgid "Operation %s | Attempts %d | Cumulative curl %.3f s\n"
+msgstr "Operation %s | Versuche %d | curl kumuliert %.3f s\n"
+
+msgctxt "request_object_metrics"
+msgid "Known Git objects %d | Unique lock identities %d | Unique downloaded locks %d | Reused lookups or downloads %d\n"
+msgstr "Bekannte Git-Objekte %d | Eindeutige Lock-Identitäten %d | Eindeutig heruntergeladene Locks %d | Wiederverwendete Abfragen oder Downloads %d\n"
+
+msgctxt "rate_limit_paused"
+msgid "GitLab rate limit reached. Pausing requests across this scan before retrying."
+msgstr "GitLab-Anfragelimit erreicht. Alle weiteren Anfragen dieses Scans warten vor dem nächsten Versuch."
+
+msgctxt "rate_limit_stopped"
+msgid "GitLab continues to limit requests or requires a wait over 30 s. Stopping further HTTP attempts for this scan."
+msgstr "GitLab begrenzt Anfragen weiterhin oder fordert über 30 s Wartezeit. Dieser Scan beendet weitere HTTP-Versuche."
+
+msgctxt "scan_plan_totals"
+msgid "Scan plan | Projects %d | Branches %d | Stages %s | Request limit %d\n"
+msgstr "Scanplan | Projekte %d | Branches %d | Stages %s | Anfragelimit %d\n"
+
+msgctxt "scan_project_progress"
+msgid "Starting project %d/%d\n"
+msgstr "Starte Projekt %d/%d\n"
+
+msgctxt "scan_activity"
+msgid "Progress | Requests %d | Active %d | Elapsed %d s\n"
+msgstr "Fortschritt | Anfragen %d | Aktiv %d | Laufzeit %d s\n"
+
+msgctxt "project_worker_failed"
+msgid "Project worker failed."
+msgstr "Projektprozess fehlgeschlagen."
+
+msgctxt "performance_requires_gitlab"
+msgid "Request profiling and concurrency options require a GitLab scan."
+msgstr "Anfrageprofil und Parallelitätsoptionen erfordern einen GitLab-Scan."
+
+msgctxt "invalid_concurrency"
+msgid "Set --concurrency or ITOTADORI_API_CONCURRENCY to an integer from 1 to 8."
+msgstr "Setze --concurrency oder ITOTADORI_API_CONCURRENCY auf eine ganze Zahl von 1 bis 8."
+
+msgctxt "profile_cache_outcomes"
+msgid "Persistent lookups | Hits %d | Misses %d | Hit rate %.1f%%\n"
+msgstr "Persistente Cache-Abfragen | Treffer %d | Fehlversuche %d | Trefferquote %.1f%%\n"
+
+msgctxt "profile_reused_inventories"
+msgid "Parsing | Reused package inventories %d\n"
+msgstr "Paketverarbeitung | Wiederverwendete Paketlisten %d\n"

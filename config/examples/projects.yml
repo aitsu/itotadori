@@ -1,0 +1,14 @@
+files:
+  team_members: team_members.yml
+  clients: clients.yml
+  builders: builders.yml
+
+projects:
+  "Example City (City Portal)":
+    path: bereich/team/zeta
+    code: POR
+    priority: hoch
+    status: aktiv
+  "Example City (Intranet)":
+    path: bereich/team/sub/tiefer/alpha
+    code: INT

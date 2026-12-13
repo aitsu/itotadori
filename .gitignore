@@ -1,0 +1,9 @@
+/.env
+itotadori.csv
+.itotadori.csv.????????
+/config/*
+!/config/examples/
+/json/
+/yml/
+.idea/
+/.codex-attachments/

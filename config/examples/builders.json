@@ -1,0 +1,55 @@
+{
+  "stages": {
+    "TEST": {
+      "source_branch": "develop",
+      "job": "deploy-test"
+    },
+    "REF": {
+      "source_branch": "release",
+      "job": "deploy-preview"
+    },
+    "PROD": {
+      "source_branch": "release",
+      "job": [
+        "deploy-production",
+        "deploy-prod"
+      ]
+    }
+  },
+  "profiles": {
+    "EXTERNAL": {
+      "branches": [
+        "main",
+        "ci",
+        "test"
+      ],
+      "stages": {
+        "CI": {
+          "source_branch": "ci",
+          "job": "deploy-ci"
+        },
+        "TEST": {
+          "source_branch": "test",
+          "job": "deploy-test"
+        }
+      }
+    }
+  },
+  "projects": {
+    "Example City (City Portal)": {
+      "profile": "EXTERNAL",
+      "branches": [
+        "main",
+        "test"
+      ],
+      "stages": {
+        "CI": {
+          "source_branch": "master"
+        }
+      }
+    },
+    "Example City (Intranet)": {
+      "profile": "EXTERNAL"
+    }
+  }
+}

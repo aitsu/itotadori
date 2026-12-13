@@ -1,0 +1,28 @@
+{
+  "members": {
+    "ada": "Ada Nord",
+    "sam": "Sam West",
+    "kim": "Kim Tal"
+  },
+  "projects": {
+    "Example City (City Portal)": {
+      "referent": "kim",
+      "team_lead": "kim",
+      "developers": [
+        "ada",
+        "sam"
+      ],
+      "substitutes": [
+        "sam"
+      ]
+    },
+    "Example City (Intranet)": {
+      "developers": [
+        "sam"
+      ],
+      "substitutes": [
+        "ada"
+      ]
+    }
+  }
+}
