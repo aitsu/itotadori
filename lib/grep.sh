@@ -147,6 +147,12 @@ grep_file() {
       mv "$work/grep-lines" "$entry.lines"
     fi
   fi
+  if [[ ${download_state:-} == capture ]]; then
+    if ! download_tool alias "$source" "$sha" "$path_json" "GET $repo/blobs/$oid/raw" "$size"; then
+      problem "$label: $ITO_DOWNLOAD_WRITE"
+      return
+    fi
+  fi
   if [[ -f $entry.binary ]]; then
     grep_binary=$((grep_binary + 1))
     printf "$ITO_S_SKIPPING_BINARY_OR_NON_UTF_8_FILE" "$label" >&2

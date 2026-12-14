@@ -90,6 +90,31 @@ Der Projektkatalog verbindet GitLab-Pfade mit Profilen. Kopiere die Vorlagen mit
 
 Mit `--with-csv` exportierst du den Scan als `itotadori.csv` für Excel. Mit `./bin/itotadori find --name 'OpenSans-Regular.ttf'` findest du den regulären Schriftschnitt von Open Sans über alle ausgewählten Projekte hinweg.
 
+## Mit heruntergeladenen Dateien arbeiten
+
+Für wiederholte Auswertungen ergänzt du einen GitLab-Aufruf von `scan`, `find` oder `grep` um `--download`. Der erste Lauf erfasst die benötigten Daten. Weitere Läufe werten diesen Stand ohne Token und ohne Netzwerkanfragen aus. Innerhalb des erfassten Umfangs kannst du Paket, Versionsbedingung, Dateimuster oder Suchtext ändern. Speicherort und Erfassungszeit erscheinen auf stderr.
+
+```bash
+./bin/itotadori scan --download --package drupal/token
+./bin/itotadori scan --download --package drupal/webform
+./bin/itotadori scan --refresh --package drupal/webform
+```
+
+Mit `--refresh` prüft Itotadori Projekte, Branches und Deployment-Nachweise erneut und verwendet vorhandene unveränderte Dateien weiter. Erst ein vollständiger Lauf veröffentlicht den aktualisierten Stand. Bei Abbruch oder unvollständigem Abruf bleibt der bisherige Stand verfügbar. Paketscans haben einen eigenen Stand. Datei- und Textsuche teilen sich einen zweiten. `find` erfasst das Verzeichnisinventar. Um Dateiinhalte für Textsuchen zu ergänzen, rufst du `grep --refresh` mit dem gewünschten Pfad und Dateimuster auf. Fehlen Daten für eine lokale Abfrage, meldet Itotadori den fehlenden Abruf und endet mit einem Fehlerstatus.
+
+Für die Erfassung verwendet Itotadori die GitLab-REST-API und benötigt Python 3 mit SQLite. Bei Live-Abfragen gelten die gewohnte API-Auswahl und die Einstellungen für den Lockfile-Cache. Die private Ablage liegt unter `ITOTADORI_CACHE_DIR` (Standard `${XDG_CACHE_HOME:-$HOME/.cache}/itotadori`). Für `path: team/portal` aus der `projects.json` ergibt sich auch bei leerem `GITLAB_GROUP` folgende Struktur:
+
+```text
+downloads/gitlab.example.org/team/portal/
+  stand-scan.json
+  stand-search.json
+  commits/<vollständige-Commit-ID>/baum.json
+  commits/<vollständige-Commit-ID>/dateien/composer.lock
+  commits/<vollständige-Commit-ID>/dateien/web/themes/portal.css
+```
+
+Die beiden Standdateien beschreiben die jeweilige Erfassung. In `baum.json` stehen die Dateien der erfassten Verzeichnisse. Die Dateinamen aus dem Repository bleiben erhalten. Einen URL-Pfad der GitLab-Instanz kodiert Itotadori im Instanznamen. Heruntergeladene private Dateien bleiben nach einer Änderung der GitLab-Zugriffsrechte lokal lesbar. Zum Aufräumen kannst du das betreffende Instanzverzeichnis unter `downloads/` entfernen, sobald kein Lauf mehr aktiv ist.
+
 ## Anleitungen auf Englisch
 
 - [Einrichtung und Projektkataloge](docs/setup.md) — Voraussetzungen, GitLab-Zugang, Projektlisten und Zuständigkeiten.

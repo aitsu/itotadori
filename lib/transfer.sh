@@ -141,7 +141,41 @@ cancel_transfer() {
   transfer_pid=''
 }
 
+download_tool() {
+  python3 "$root/lib/download.py" "$scan_work" "$@"
+}
+
 api_request() {
+  if [[ -z ${download_state:-} ]]; then live_request "$@"; return; fi
+  local method=GET result=0 oid=''
+  if [[ ${3:-} == --head ]]; then method=HEAD; fi
+  http_status=$(download_tool read "$method" "$2" "$work") || result=$?
+  if (( result )); then
+    if [[ $download_state == offline || $result != 3 ]]; then curl_status=1; return 1; fi
+    # A new commit may still reference the lock already saved for this project.
+    # Fresh file metadata can avoid transferring its entire content again.
+    if [[ -f $scan_work/previous.sqlite && $2 == */files/composer.lock/raw\?ref=* ]]; then
+      live_request rest "${2%/raw\?*}?${2#*\?}" --head || return 1
+      case $http_status in
+        200) oid=$(awk 'tolower($1)=="x-gitlab-blob-id:" {gsub(/\r/,""); print $2}' "$work/headers") ;;
+        404|405|501) ;;
+        *) return 0 ;;
+      esac
+    fi
+    if ! valid_oid "$oid"; then oid=''; fi
+    if [[ -n $oid ]] && http_status=$(download_tool read "$method" "$2" "$work" "$oid"); then
+      curl_status=0
+    else
+      live_request "$@" || return 1
+    fi
+  else curl_status=0; fi
+  if [[ $download_state == capture ]]; then
+    download_tool save "$method" "$2" "$work" "$http_status" "${sha:-}" "${path_json:-null}" "$oid" ||
+      { curl_status=1; return 1; }
+  fi
+}
+
+live_request() {
   local protocol=$1 url=$2 curl_option=${3:-} header op=other retry=0
   local code down up duration compressed decoded timestamp monitor_was_on=false
   shift 2

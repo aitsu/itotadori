@@ -563,6 +563,8 @@ case $action in find|grep) tree_search=true ;; esac
 name_args='' search_path='' ignore_case=false
 search_text='' file_limit='' total_limit=''
 project_filters='' with_project_info=false
+download_mode=''
+download_state=''
 cache_override=''
 package_args='' constraint='' use_env_packages=false
 coverage=''
@@ -592,6 +594,10 @@ while [[ $# -gt 0 ]]; do
       [[ $action == scan ]] || die "$(printf "$ITO_S_IS_A_SCAN_OPTION" "$1")"
       [[ -z $csv_mode || $csv_mode == "$1" ]] || die "$ITO_WITH_CSV_AND_CSV_ONLY_ARE_MUTUALLY_EXCLUSIVE"
       csv_mode=$1; shift; continue ;;
+    --download|--refresh)
+      case $action in scan|find|grep) ;; *) die "$ITO_DOWNLOAD_ACTION" ;; esac
+      if [[ $download_mode != --refresh ]]; then download_mode=$1; fi
+      shift; continue ;;
     --with-project-info) with_project_info=true; shift; continue ;;
     --profile) profile=true; shift; continue ;;
     --quiet) quiet=true; shift; continue ;;
@@ -647,6 +653,7 @@ if [[ $csv_mode == --with-csv ]]; then
   [[ ! -e itotadori.csv || -f itotadori.csv ]] || die "$(printf "$ITO_CSV_DESTINATION_S_ITOTADORI_CSV_IS_NOT_A_REGULAR_FILE" "$PWD")"
   [[ -z $file || ! $file -ef itotadori.csv ]] || die "$ITO_LOCKFILE_AND_CSV_DESTINATION_ARE_IDENTICAL"
 fi
+if [[ -n $file && -n $download_mode ]]; then die "$ITO_DOWNLOAD_ACTION"; fi
 if [[ -n $file && ( -n $project_filters || $with_project_info == true ) ]]; then
   die "$ITO_GITLAB_PROJECT_REQUIRED"
 fi
@@ -725,9 +732,9 @@ else
       die "$ITO_TOKEN_INSTANCE_MISMATCH"
     fi
   fi
-  [[ -n $GITLAB_TOKEN ]] || die "$(printf "$ITO_MISSING_GITLAB_TOKEN_SET_IT_IN_S_OR_THE_ENVIRONMENT" "$config_path")"
+  [[ -n $download_mode || -n $GITLAB_TOKEN ]] || die "$(printf "$ITO_MISSING_GITLAB_TOKEN_SET_IT_IN_S_OR_THE_ENVIRONMENT" "$config_path")"
   [[ $GITLAB_TOKEN != *[[:cntrl:]]* ]] || die "$ITO_INVALID_GITLAB_TOKEN"
-  command -v curl >/dev/null || die "$ITO_CURL_IS_REQUIRED"
+  [[ -n $download_mode ]] || command -v curl >/dev/null || die "$ITO_CURL_IS_REQUIRED"
   api="${gitlab_url%/}/api/v4"
   # shellcheck source=lib/graphql.sh
   source "$root/lib/graphql.sh"
@@ -751,7 +758,16 @@ scan_work=$work
 request_metrics=$work/api-metrics
 mkdir "$request_metrics"
 : > "$request_metrics/lane.main"
-trap 'stop_scan_workers; finish' EXIT
+finish_run() {
+  local status=$?
+  stop_scan_workers
+  if [[ ${download_state:-} == capture && $status == 0 && $incomplete == 0 ]]; then
+    download_tool publish || status=1
+  fi
+  finish
+  exit "$status"
+}
+trap finish_run EXIT
 trap 'trap "" HUP INT TERM; cancel_transfer; exit 1' HUP INT TERM
 : > "$work/data"
 : > "$work/history"
@@ -776,6 +792,17 @@ if [[ -n $file ]]; then
   fi
 else
   if [[ $tree_search == true ]]; then cache_override=--no-cache; fi
+  if [[ -n $download_mode ]]; then
+    command -v python3 >/dev/null || die "$ITO_DOWNLOAD_PYTHON"
+    download_dir=$(cache_location)
+    download_state=$(download_tool start "$download_mode" "$gitlab_url" "$action" "${download_dir%/blobs-v1}")
+    if [[ $download_state == capture ]]; then
+      [[ -n $GITLAB_TOKEN ]] || die "$(printf "$ITO_MISSING_GITLAB_TOKEN_SET_IT_IN_S_OR_THE_ENVIRONMENT" "$config_path")"
+      command -v curl >/dev/null || die "$ITO_CURL_IS_REQUIRED"
+    fi
+    active_api=rest
+    cache_override=--no-cache
+  fi
   cache_setup "$cache_override"
   if [[ $action == scan && -z $view && -f $work/catalog ]] && jq -e '.has_profiles' "$work/catalog" >/dev/null; then view=branches; fi
   if [[ -n $view ]]; then

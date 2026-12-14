@@ -38,7 +38,9 @@ check_prod() {
   local id=$2 jobs=$3 head encoded url pipeline page=1 result count reason
   local context="$1 (PROD)"
   # A fallback branch can supply a lock, but cannot stand in for the deployment ref.
-  reason=$(jq -sr --arg branch "$prod_branch" --arg action "$action" --argjson full "$include_missing" '
+  local need_evidence=$include_missing
+  if [[ -n ${download_mode:-} ]]; then need_evidence=true; fi
+  reason=$(jq -sr --arg branch "$prod_branch" --arg action "$action" --argjson full "$need_evidence" '
       if .[-1].branch != $branch or .[-1].status == "missing_branch" then "no_branch"
       elif .[-1].status == "missing_lock" then "no_lock"
       elif .[-1].status != "ok" then "unavailable"

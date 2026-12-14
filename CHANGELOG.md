@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Add opt-in local snapshots to GitLab `scan`, `find` and `grep`. Use `--download` for repeatable offline queries and `--refresh` to update branch and deployment evidence.
+- Store selected files under the GitLab instance, full project path and full commit ID. Project manifests and directory inventories make the downloaded scope inspectable.
+- Reuse immutable inputs during refresh. Incomplete runs preserve the previous published snapshot.
+
 ## 1.0.0
 
 - Compare Composer package versions across local and GitLab lockfiles, including development dependencies. Filter by package name and Composer version constraint.

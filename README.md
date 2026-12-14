@@ -90,6 +90,31 @@ To use profiles, copy the templates with `cp -n config/examples/*.json config/` 
 
 Append `--with-csv` to a scan to export the report to `itotadori.csv` for Excel. To find the regular Open Sans font across projects, run `./bin/itotadori find --name 'OpenSans-Regular.ttf'`.
 
+## Work from downloaded files
+
+For repeated queries, add `--download` to a GitLab `scan`, `find` or `grep`. The first run captures its inputs. Subsequent runs read that snapshot without a token or network requests. Change the package, version constraint, filename pattern or search text within the captured scope. The location and capture time appear on stderr.
+
+```bash
+./bin/itotadori scan --download --package drupal/token
+./bin/itotadori scan --download --package drupal/webform
+./bin/itotadori scan --refresh --package drupal/webform
+```
+
+`--refresh` checks project, branch and deployment state on GitLab and reuses available immutable files. A complete run publishes the updated snapshot. An interrupted or incomplete run leaves the previous snapshot available. Package scans have their own snapshot. File and content searches share another. `find` captures the directory inventory. To add file contents for a later text search, run `grep --refresh` with the desired path and filename filters. A query outside the captured scope reports what is missing and exits with an error.
+
+Snapshot capture uses the GitLab REST API and requires Python 3 with SQLite. The usual API mode and lockfile cache settings apply to live runs. The private download directory is under `ITOTADORI_CACHE_DIR` (default `${XDG_CACHE_HOME:-$HOME/.cache}/itotadori`). For a catalog entry with `path: team/portal`, even with an empty `GITLAB_GROUP`, the layout is:
+
+```text
+downloads/gitlab.example.org/team/portal/
+  stand-scan.json
+  stand-search.json
+  commits/<full-commit-id>/baum.json
+  commits/<full-commit-id>/dateien/composer.lock
+  commits/<full-commit-id>/dateien/web/themes/portal.css
+```
+
+The two manifests describe their respective capture, and `baum.json` lists files in captured directories. Original repository filenames are preserved. Instance URL prefixes are escaped in the instance directory name. Downloaded private files remain readable locally after GitLab access changes. To discard snapshots and their files, remove the corresponding instance directory under `downloads/` when no scan is running.
+
 ## Guides
 
 - [Setup and project catalogs](docs/setup.md) — dependencies, GitLab access, project lists and team assignments.

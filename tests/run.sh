@@ -924,4 +924,6 @@ source tests/perf-stats.sh
 source tests/workers.sh
 # shellcheck source=tests/performance-options.sh
 source tests/performance-options.sh
+# shellcheck source=tests/download.sh
+source tests/download.sh
 printf '%d checks passed\n' "$checks"
